@@ -1413,5 +1413,38 @@ class FetchCorpus(unittest.TestCase):
         self.assertFalse((raw / "final.csv").exists())
 
 
+class PinkHole(unittest.TestCase):
+    """lab/pinkhole.py (#19): runs pair each variant with the blind preset by seed."""
+
+    def rows(self):
+        rng = np.random.default_rng(0)
+        out = []
+        for r in range(10):
+            row = {"run": r, "untouched": {"1": 0.5, "4": 0.5}}
+            for s in (7, 8):
+                c = float(rng.uniform(0.2, 0.8))
+                row[f"blind-s{s}"] = {"1": c, "4": c, "filled": 0}
+                row[f"fixed-s{s}"] = {"1": c - 0.1, "4": c - 0.1, "filled": 2 if r % 2 else 0}
+                row[f"w68-s{s}"] = {"1": c, "4": c, "filled": 3}
+            out.append(row)
+        return out
+
+    def test_the_effect_is_against_the_control_paired_by_seed(self):
+        from lab import pinkhole
+        text = pinkhole.summarize(self.rows(), [7, 8])
+        self.assertIn("fixed: effect -0.100 ± 0.000 (n 10)", text)
+        self.assertIn("w68: effect +0.000 ± 0.000 (n 10)", text)
+        self.assertIn("where it filled (5)", text)
+        self.assertIn("w68 against fixed, 4 lines: +0.100", text)
+
+    def test_draws_are_fixed_and_in_nulltests_ranges(self):
+        from lab import pinkhole
+        a, b = pinkhole.draws(48), pinkhole.draws(48)
+        self.assertEqual(a, b)
+        self.assertEqual(a[:10], pinkhole.draws(10))
+        for _, tc, d in a:
+            self.assertTrue(95 <= tc <= 105 and 0.15 <= d <= 0.35)
+
+
 if __name__ == "__main__":
     unittest.main()
