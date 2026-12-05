@@ -7,6 +7,16 @@ the engine. The short version is [FINDINGS.md](FINDINGS.md); the full tables are
 
 Older findings, from before the split, are still in the CHANGELOG entries they shipped with.
 
+## The plane-free pink hole is the track step's (finding, #19)
+
+- **Rerun against a blind control:** 48 synthetic pink runs with no plane, seeds 7 and 8, the Full
+  preset with and without its track step (`lab pinkhole`). Scored by the rule written beforehand.
+- **The hole is the track step's:** −0.057 ± 0.023 against the blind preset (four lines, 2.5 se).
+  The old 0.07 ± 0.04 against untouched wasn't regression to the mean.
+- It shows only where the step fills, as on real backgrounds (`lab blank`, −0.026 ± 0.012).
+- w68: −0.038 ± 0.026, level with the fixed stop (+0.019 ± 0.018).
+- docs/EXPERIMENTS.md, "The plane-free pink hole against a blind control".
+
 ## The preset alone hides faint passes, not every clear one (finding)
 
 - **The blind control on sessions:** the Full preset without its track step (`lab trackfill

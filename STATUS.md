@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-11-27. Start here when checking in. Rules for working on the project are in
+_Updated 2026-12-05. Start here when checking in. Rules for working on the project are in
 [CLAUDE.md](CLAUDE.md), and the backlog is in the
 [issues](https://github.com/asleepace/octave-camo/issues)._
 
@@ -38,6 +38,10 @@ _Updated 2026-11-27. Start here when checking in. Rules for working on the proje
   the track step, one of the three sessions with a clear original keeps its lead under every judge.
   By the rule written beforehand that's not enough to say the track step adds something at this
   size; more clear passes would settle it.
+- **The plane-free pink hole is the track step's** (#19, synthetic). Against the Full preset blind
+  to the curve, the fixed stop leaves −0.057 ± 0.023 (48 runs, two seeds, 2.5 se), only where it
+  fills. w68 leaves −0.038 ± 0.026, which is level with the fixed stop. Same mechanism as the mark on real
+  backgrounds.
 - **Reviewed 2026-11-20:**
   - Every figure was recounted from the raw results, the default's output was regenerated
     byte-for-byte, and the panel was calibrated on plane-free noise.
@@ -74,13 +78,12 @@ holdout automatically as they're ingested ([lab/DATA.md](lab/DATA.md)).
 3. **Both cloaks push the truth below chance on sessions,** consistently across sessions but not
    visibly in one copy. Could an attacker pooling many videos from one place use it? Untested.
 4. Loudness normalisation
-   ([#17](https://github.com/asleepace/octave-camo/issues/17)), the pink-noise hole against a blind
-   control ([#19](https://github.com/asleepace/octave-camo/issues/19)), native encoders
+   ([#17](https://github.com/asleepace/octave-camo/issues/17); the corpus half can run here, the
+   `lab blank` half needs the sessions), native encoders
    ([#18](https://github.com/asleepace/octave-camo/issues/18)).
 
-**Custodial** (the weekly run picks these up, one PR each): none open once
-[#33](https://github.com/asleepace/octave-camo/issues/33) merges. Its PR adds `lab session-calibrate`
-and `lab session-check`, which the #16 holdout runs from. Before the holdout, rerun them on the tuning
+**Custodial:** none open. [#33](https://github.com/asleepace/octave-camo/issues/33) is merged
+(`lab session-calibrate` and `lab session-check`). Before the #16 holdout, rerun them on the tuning
 sessions and check they reproduce the 2026-11-20 tables (they were written from the spec, not the
 scratch scripts).
 

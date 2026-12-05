@@ -81,8 +81,7 @@ What's waiting and in flight is in [STATUS.md](../STATUS.md); the backlog is the
 - **Both cloaks push the truth below chance on sessions.** It's not significant per copy; is it
   usable across copies?
 - **Swells above the low band** (a 737 MAX's mid-band swell survived every preset at z 2.3–2.9),
-  loudness normalisation ([#17](https://github.com/asleepace/octave-camo/issues/17)), the pink-noise
-  hole against a blind control ([#19](https://github.com/asleepace/octave-camo/issues/19)), native
+  loudness normalisation ([#17](https://github.com/asleepace/octave-camo/issues/17)), native
   encoders ([#18](https://github.com/asleepace/octave-camo/issues/18)).
 - **False fills on busy indoor audio** (a TV's tones once fitted one curve at z 8), and the fill
   level along the curve (±0.3 dB).

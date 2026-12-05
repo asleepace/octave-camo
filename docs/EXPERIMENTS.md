@@ -2291,6 +2291,34 @@ unit of the se (n 48).
   to set beside the old 0.07; where the track step filled and where it didn't (where it didn't, the
   copy is the control's).
 
+### Result (2026-12-05): the hole is the track step's
+
+48 runs × seeds 7 and 8, ± se over runs (n 48). Percentiles of the truth; 0.5 is chance.
+
+| | one line | four lines |
+| --- | ---: | ---: |
+| untouched | 0.457 ± 0.040 | 0.451 ± 0.032 |
+| blind preset (control) | 0.459 ± 0.038 | 0.432 ± 0.031 |
+| fixed − blind | −0.064 ± 0.033 | **−0.057 ± 0.023** |
+| w68 − blind | −0.064 ± 0.036 | −0.038 ± 0.026 |
+| w68 − fixed | | +0.019 ± 0.018 |
+| fixed − untouched | −0.062 ± 0.035 | −0.076 ± 0.024 |
+
+- **By the rule, the hole is the track step's:** four lines, fixed − blind is −0.057 ± 0.023, 2.5 se
+  below 0. It's the same size as the old 0.07 ± 0.04 against untouched, so regression to the mean
+  wasn't behind it.
+- **It's where the step acts.** The fixed stop filled something in 39 of 48 runs (76 % of copies,
+  2.0 tones each). There the effect is −0.070 ± 0.028. In the other runs the copy is the control's.
+- **Bottom 5 %:** fixed puts the truth there in 6 of 96 copies, against 3 for the control (four
+  lines); one line 12 against 7. Top 5 %: 1 against 1.
+- **w68** fills in every copy (5.6 tones each) and leaves a hole of −0.038 ± 0.026 (1.5 se). Level
+  with the fixed stop (+0.019 ± 0.018), so this doesn't show that w68 has a smaller hole.
+- **The blind preset** is level with untouched (four lines −0.019, one line +0.002). The other
+  stages don't move the truth on pink noise.
+- **It fits the real backgrounds:** `lab blank` found the same kind of hole there (−0.026 ± 0.012
+  against the blind preset). Pink noise shows it about twice as deep. One synthetic background,
+  one pass shape family, two seeds.
+
 ## Next experiments
 
 0. **The place as the metric** (envelope term, holdouts, stopping, the public corpus and the

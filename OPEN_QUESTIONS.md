@@ -194,12 +194,14 @@ attacker every result is scored against").
   and along a few wrong places' curves with the same rule, so the most-cleaned place isn't the true
   one. Check that `lab blank` shows no hole and the corpus leaks no more than "deeper" (8 of 34).
 
-### Is the plane-free pink hole the stop's bias too?
-- **Known:** 24 plane-free pink runs, paired with untouched: the fixed stop is lower by 0.07 ± 0.04
-  (four lines). Room and music show nothing. On real backgrounds the same kind of hole is the stop
-  acting on noise (above).
-- **Caveat:** this was measured against "before", which regression to the mean confounds (see
-  "Pitfalls"). It needs rerunning against a blind control, before and after the stop is fixed.
+### Is the plane-free pink hole the stop's bias too? (answered: yes, #19)
+- **Answered:** against the Full preset blind to the curve (48 plane-free pink runs, two seeds), the
+  fixed stop leaves a hole of −0.057 ± 0.023 (four lines, 2.5 se). It's there only where the track
+  step fills (76 % of copies). Regression to the mean wasn't behind the old 0.07 ± 0.04.
+- w68 leaves −0.038 ± 0.026, level with the fixed stop (+0.019 ± 0.018), so a smaller hole isn't
+  shown.
+- It's the same mechanism as on real backgrounds (above): the stop acting on noise. Fixing it is
+  the "Leaks or holes" question.
 
 ### How good is the synthetic engine model?
 - **Known:** `nulltest.engine` has a main line plus Poisson(2) others, −6 to +3 dB, mostly not
