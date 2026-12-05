@@ -2262,6 +2262,35 @@ step does anything on our sessions.
   for the place that scores lowest. Nobody has tested that attacker. It's on the open list
   (OPEN_QUESTIONS.md).
 
+## The plane-free pink hole against a blind control (#19; plan, written before it ran)
+
+The fixed stop came out 0.07 ± 0.04 below untouched on 24 plane-free pink runs (four lines; "A
+four-line stop" above). That compared the track step with no processing at all. Here each copy is
+compared with the same preset and seed blind to the curve, as `lab blank` does on real backgrounds.
+
+**Runs:** `python3 -m lab pinkhole 48 --seeds 7,8` (lab/pinkhole.py). Synthetic pink noise only, no
+plane. 48 runs, each with nulltest's scene: 200 s, one predicted pass at 95–105 s and depth
+0.15–0.35, new draws (seed 19). Each run gets the Full preset with seeds 7 and 8 three ways: blind
+(no `--expect`, the control), the default fixed stop (`--expect`, `--track-max-tones 24`), and w68
+(also `--track-windows 0.17,0.68`). Scored as nulltest scores it: the truth's percentile among the
+same curve at 28 other times, by the one-line and four-line attackers. Untouched is kept for
+reference.
+
+**Primary:** fixed − blind, four lines. The two seeds are averaged within each run, and runs are the
+unit of the se (n 48).
+
+**How it's read:**
+
+- **The hole is the track step's** if the effect is below 0 by more than 2 se.
+- **A bump** if it's above 0 by more than 2 se.
+- **No hole shown** otherwise. Then the lower bound (mean − 2 se) is what's ruled out.
+- **The open question** ("Is the plane-free pink hole the stop's bias too?") is closed if a hole is
+  shown (then reworded to give its size against the blind preset), or if none is shown and the lower
+  bound is above −0.05. Otherwise it stays open, with the new numbers.
+- **Reported, not decided on:** the one-line effect; w68 − blind and w68 − fixed; fixed − untouched,
+  to set beside the old 0.07; where the track step filled and where it didn't (where it didn't, the
+  copy is the control's).
+
 ## Next experiments
 
 0. **The place as the metric** (envelope term, holdouts, stopping, the public corpus and the

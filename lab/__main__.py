@@ -18,6 +18,8 @@
   zenodo [--holdout | --all] [--limit N] [-- scrub options for the track-removal copy]
   blank [--seeds 7,8] [--spacing 30] [--per-session 3] [--variant name="scrub options" ...] [--codec page,aac64] [--attackers P0,PM0,PXL0] [--resume file.jsonl]
         the cloak's mark on real recordings along a curve nothing follows
+  pinkhole [runs] [--seeds 7,8]         the plane-free pink hole against the blind preset (#19,
+                                        lab/pinkhole.py; synthetic only)
                                         the public corpus, tone removal (tuning half by default)
   calibrate [--attackers P0,PM0] [--seeds 2]   each attacker on plane-free noise: fit to judge?
   session-calibrate [--attackers P0/1,PM0/1,PL0/1] [--holdout] [--sessions a,b] [--resume file.jsonl]
@@ -624,6 +626,9 @@ def main(argv):
         cmd_calibrate(rest)
     elif cmd == "blank":
         cmd_blank(rest)
+    elif cmd == "pinkhole":
+        from . import pinkhole
+        pinkhole.main(rest)
     elif cmd == "session-calibrate":
         cmd_session_calibrate(rest)
     elif cmd == "session-check":
