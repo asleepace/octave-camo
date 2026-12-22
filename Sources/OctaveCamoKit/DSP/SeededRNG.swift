@@ -22,7 +22,6 @@ struct SeededRNG: RandomNumberGenerator {
         z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
         return z ^ (z >> 31)
     }
-
 }
 
 extension RandomNumberGenerator {

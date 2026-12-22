@@ -212,6 +212,27 @@ for (const [name, WASM] of BUILDS) describe.skipIf(!existsSync(WASM))(`octave-ca
     const b = camo.scrub(clip, { steps: ["hum", "lowband"], seed: 5 }).output;
     expect(a).toEqual(b);
   }, 600_000);
+
+  test("without a seed, every run draws fresh keys from the platform's cryptographic generator", async () => {
+    const camo = await Camo.load(readFileSync(WASM));
+    const clip: Clip = { sampleRate: SR, channels: [flybyClip().channels[0]!.slice(0, 10 * SR) as Float32Array<ArrayBuffer>] };
+    const real = crypto.getRandomValues, weak = Math.random;
+    let bytes = 0, weakCalls = 0;
+    crypto.getRandomValues = ((view: Uint8Array) => { bytes += view.byteLength; return real.call(crypto, view as Uint8Array<ArrayBuffer>); }) as typeof real;
+    Math.random = () => { weakCalls++; return weak(); };
+    try {
+      const run = () => camo.scrub(clip, { steps: ["mono", "lowband"], seed: 0 }).output;
+      const a = run(), first = bytes, b = run();
+      expect(a).not.toEqual(b);
+      // Five stages with noise, 32 bytes each, every run.
+      expect(first).toBeGreaterThanOrEqual(5 * 32);
+      expect(bytes - first).toBeGreaterThanOrEqual(5 * 32);
+      expect(weakCalls).toBe(0);
+    } finally {
+      crypto.getRandomValues = real;
+      Math.random = weak;
+    }
+  }, 600_000);
 });
 
 /**

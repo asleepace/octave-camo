@@ -24,6 +24,11 @@ overall sound.
 > [THREAT_MODEL.md](THREAT_MODEL.md) for what is and isn't covered, and
 > [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) for what isn't known yet.
 
+> **Cloaked a file before 22 December 2026 with flight tracks, or with Experimental?** Cloak it again
+> from the original, and replace the posted copy if you can. The noise in those files could be
+> predicted, which can give the place away. Full and Light without flight tracks weren't affected.
+> See [EXPERIMENTS.md](docs/EXPERIMENTS.md#the-fills-noise-was-predictable-review-2026-12-21).
+
 ## What it removes
 
 | Side channel | What it gives away | What octave-camo does |

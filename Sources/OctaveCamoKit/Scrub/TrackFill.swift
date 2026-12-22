@@ -364,7 +364,7 @@ public struct TrackFill {
                     if target == .null, !strong, let p = previous[pi], tone.score >= p.score { open.remove(pi); continue }
                     // The same tone again after filling it: that draw of noise landed on the curve by
                     // chance, or the fill didn't take. Draw again, but not forever. (Stopping at the first
-                    // repeat gave up on the whole pass: of 24 synthetic passes, 2 ended at z 3 and 3.7.)
+                    // repeat gave up on the whole pass: 7 of 40 synthetic runs ended above the bar, now 1.)
                     if let p = previous[pi], abs(p.rest / tone.rest - 1) < 0.01, abs(p.offset - tone.offset) <= 1 {
                         repeats[pi] += 1
                         if repeats[pi] > Self.maxRepeats { open.remove(pi); continue }

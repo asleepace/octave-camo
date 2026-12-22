@@ -2350,11 +2350,12 @@ archive fill nothing along a curve. The CLI copied one seed to every stage even 
 its output with `--expect`, `--archive` or `lines` was exposed too. `ScrubPipeline()` used as a library drew a seed
 per stage and wasn't.
 
-**Decoys were no defence:** they drew from the same stream, in a known order, the truth first.
+**Decoys wouldn't have helped** (read from the code, not demonstrated): their fills drew from the same
+stream, in a known order, the truth first.
 
 **The fix** (`NoiseKey`, `NoiseRNG`): ChaCha20 with a 256-bit key from the platform's generator, and a separate
-stream for every stage and purpose. The page no longer picks a seed (its 52 bits were also within reach of
-a brute-force search, given the low band to test guesses against). `NoiseStreamTests` runs
+stream for every stage and purpose. The page no longer picks a seed (its 52 bits were also few enough for
+a determined brute-force search, given the low band to test guesses against). `NoiseStreamTests` runs
 the attack; it fails on the old wiring (0.37 against a bound of 0.10).
 
 **What it doesn't change:** the lab's scores. No attacker in the panel used the seed, so those
@@ -2364,7 +2365,7 @@ numbers stand as what they are: scores against attackers that didn't know this.
 
 The track step tests and fills within ±25 s (±31 s with timing slack) of the heard closest approach.
 **Every attacker in the lab scores the same ±25 s** (`HALF_WINDOW_S`), so none could see what was
-left outside. The corpus clips are about a minute long, so they couldn't show it either.
+left outside.
 
 260 s synthetic clips, the engine model of "What real engines carry", main line 16 dB/Hz, Full +
 `--track-windows 0.17,0.68` with the exact curve; the lab's scorer, four lines, against

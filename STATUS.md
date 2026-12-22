@@ -55,7 +55,7 @@ _Updated 2026-12-21. Start here when checking in. Rules for working on the proje
   holdout half is **spent**. The tuning half is worn.
 
 - **Reviewed 2026-12-21** (docs/EXPERIMENTS.md, from "The fill's noise was predictable"):
-  - **A serious flaw, fixed on a branch:** the fill's noise could be predicted from the posted audio,
+  - **A serious flaw, fixed:** the fill's noise could be predicted from the posted audio,
     which gave the place away. Files already cloaked with flight tracks or Experimental need cloaking again.
   - Aircraft without plain ADS-B were missing from the flight list. Fixed.
   - The lab and the cloak share a ±25 s window, so leaks on long clips are understated. Open;
@@ -69,6 +69,8 @@ holdout automatically as they're ingested ([lab/DATA.md](lab/DATA.md)).
 
 ## Decisions waiting on Colin
 
+- [#16](https://github.com/asleepace/octave-camo/issues/16) **Should the session holdout also be judged at ±60 s?**
+  Its rule only looks ±25 s, the window the cloak fills. Decide before it's scored. Recommended: add one judge.
 - [#25](https://github.com/asleepace/octave-camo/issues/25) **Where the session zips live.** They're
   the only lab data that can't be rebuilt, and they exist only in one workspace that can be wiped.
   Recommended: your bucket, with its host allowed in the environment's network settings.

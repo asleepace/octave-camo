@@ -140,6 +140,10 @@ describe("worker protocol", () => {
     expect(WorkerMessage.parse({ type: "error", token: 1, scope: "saved", message: "x", seq: 2 }).type).toBe("error");
     expect(() => Request.parse({ type: "scrub", ...clip, steps: ["mono"], seed: 3, cutoff: 300, keepVoice: true, flattenSeconds: 500 })).toThrow();
   });
+  test("a scrub may leave the noise to the engine's own secret keys (seed 0, what the page sends)", () => {
+    expect(Request.parse({ type: "scrub", ...clip, steps: ["mono"], seed: 0, cutoff: 300, keepVoice: true }).type).toBe("scrub");
+  });
+
   test("rejects malformed ones", () => {
     expect(() => Request.parse({ type: "scrub", ...clip, steps: ["rm -rf"], seed: 3, cutoff: 300, keepVoice: true })).toThrow();
     expect(() => Request.parse({ type: "scrub", ...clip, steps: [], seed: -1, cutoff: 300, keepVoice: true })).toThrow();
