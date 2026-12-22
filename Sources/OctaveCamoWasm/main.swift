@@ -143,13 +143,8 @@ func camoScrub(_ input: UnsafePointer<Float>, _ channelCount: Int32, _ frames: I
     // Exactly as asked (0 = off); negative or not a number keeps the engine's default (gentle).
     if flattenSeconds.isFinite && flattenSeconds >= 0 { pipeline.lowband.flattenSeconds = min(flattenSeconds, 120) }
     let seed = UInt64(seedHi) << 32 | UInt64(seedLo)
-    if seed != 0 {
-        pipeline.lowband.seed = seed
-        pipeline.wobble.seed = seed
-        pipeline.hum.seed = seed
-        pipeline.lines.seed = seed
-        pipeline.tracks.seed = seed
-    }
+    // 0, what the page sends: every stage keeps the secret key it drew from the platform's generator.
+    if seed != 0 { pipeline.seed = NoiseKey(seed) }
     if tracksFrom.isFinite, tracksFrom >= 0, var l = Shared.listener {
         l.audioStart += tracksFrom
         l.duration = Double(frames) / Double(sampleRate)

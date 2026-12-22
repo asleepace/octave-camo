@@ -51,7 +51,7 @@ COMMANDS
            curves (audio times and factors only; no positions) and closest distance.
   scrub    The defense, by default mono → hum → subtract → scurve → lowband (the web app's
            Full preset); --steps picks stages (wobble is opt-in). --seed makes the noise
-           repeatable. Output is mono 32-bit float WAV. Use scripts/scrub-video.sh for video.
+           repeatable, for tests only: leave it out for a file you'll post. Output is mono 32-bit float WAV. Use scripts/scrub-video.sh for video.
 """
 
 func synth(_ args: Arguments) throws {
@@ -121,11 +121,10 @@ func scrub(_ args: Arguments) throws {
     }
     pipeline.wobble.depth = try args.value("depth", default: pipeline.wobble.depth)
     pipeline.wobble.top = try args.value("wobble-top", default: pipeline.wobble.top)
-    pipeline.wobble.seed = try args.value("seed", default: pipeline.wobble.seed)
-    pipeline.lowband.seed = pipeline.wobble.seed
-    pipeline.hum.seed = pipeline.wobble.seed
-    pipeline.lines.seed = pipeline.wobble.seed
-    pipeline.tracks.seed = pipeline.wobble.seed
+    if args.string("seed") != nil {
+        pipeline.seed = NoiseKey(try args.value("seed", default: UInt64(0)))
+        Output.stderr("note: --seed makes the noise reproducible, so anyone who guesses it can find what was filled. Leave it out for a file you'll post.")
+    }
     pipeline.tracks.stopZ = try args.value("track-stop", default: pipeline.tracks.stopZ)
     pipeline.tracks.maxTones = try args.value("track-max-tones", default: pipeline.tracks.maxTones)
     pipeline.tracks.toleranceHz = try args.value("track-tolerance-hz", default: pipeline.tracks.toleranceHz)

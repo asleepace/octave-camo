@@ -148,7 +148,8 @@ export function mergeTraces(parts: Part[], traces: Trace[], sampleRate: number):
 
 export type PartProgress = (part: number, parts: number) => void;
 
-/** Cloaks a clip part by part (one part for a short clip). Part k uses seed + k. */
+/** Cloaks a clip part by part (one part for a short clip). Part k uses seed + k; with 0 (secret, what
+ *  the page sends) every part draws keys of its own. */
 export function scrubInParts(clip: Clip, seed: number,
                              scrubPart: (clip: Clip, seed: number, startSeconds: number) => { output: Samples; log: string[] },
                              progress: PartProgress = () => {}): { output: Samples; log: string[] } {

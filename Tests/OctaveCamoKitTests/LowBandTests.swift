@@ -200,7 +200,7 @@ final class LowBandTests: XCTestCase {
         var stage = LowBandRegeneration()
         stage.keepVoice = false
         stage.jitterDB = 0
-        stage.seed = seed
+        stage.seed = NoiseKey(seed)
         stage.flattenSeconds = flatten
         return stage.process(x, sampleRate: sr).output
     }

@@ -376,7 +376,7 @@ final class TrackFillTests: XCTestCase {
             var stage = Self.stage([Self.expected()])
             stage.target = .null
             stage.null = .wrongTimes        // the mechanics, on the comparison these seeds were chosen for
-            stage.seed = UInt64(seed)
+            stage.seed = NoiseKey(UInt64(seed))
             let x = DetectionScenes.white(Self.rate * 60, seed: UInt64(seed))
             let r = stage.process(x, sampleRate: Self.rate)
             guard let (before, after, aim) = Self.aimed(r.summary) else { return XCTFail(r.summary) }

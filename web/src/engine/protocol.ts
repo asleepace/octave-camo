@@ -21,7 +21,7 @@ export const ScrubRequest = z.object({
   type: z.literal("scrub"),
   ...clip,
   steps: z.array(z.enum(STEPS)),
-  seed: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+  seed: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   cutoff: z.number().min(50).max(2_000),
   keepVoice: z.boolean(),
   /** Experimental: flatten slow loudness swells below the cutoff (s; 0 = off). */

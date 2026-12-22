@@ -52,6 +52,19 @@ public struct ScrubPipeline {
     /// Output is scaled down if it would exceed this peak.
     public var peakCeiling = 0.99
 
+    /// Every stage's noise key. Fresh stages each hold a secret key of their own; setting this puts one
+    /// on all of them, which makes a run reproducible (each stage still draws from its own stream).
+    public var seed: NoiseKey {
+        get { lowband.seed }
+        set {
+            hum.seed = newValue
+            lowband.seed = newValue
+            wobble.seed = newValue
+            lines.seed = newValue
+            tracks.seed = newValue
+        }
+    }
+
     public init() {}
 
     public func run(_ input: Audio) -> ScrubResult {

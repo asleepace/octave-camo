@@ -38,7 +38,8 @@ public struct LineFill: ScrubStage {
     public var keepVoice = true
     public var voiceToleranceHz = 9.0
     public var pitch = PitchTracker()
-    public var seed: UInt64 = .random(in: 1...UInt64.max)
+    /// Secret unless set (`NoiseKey`); set it only to reproduce a run.
+    public var seed = NoiseKey.random()
     /// How the fill's level is read. Experimental: none is shown better than `.median` on
     /// plane-free real audio yet (OPEN_QUESTIONS.md, "Is the fill neutral on real backgrounds?").
     /// `.median`: the bins 2–4 half-widths beside the strip, their median power over ln 2 (right
@@ -68,7 +69,7 @@ public struct LineFill: ScrubStage {
     }
 
     public func process(_ x: [Double], sampleRate: Int) -> (output: [Double], summary: String) {
-        var y = x, rng = SeededRNG(seed: seed)
+        var y = x, rng = seed.stream(.lines)
         var found: [Int] = [], filled = 0, voiced = 0
         for _ in 0..<max(passes, 0) {
             let lines = check.lines(in: Audio(sampleRate: sampleRate, channels: [y]))
@@ -114,7 +115,7 @@ public struct LineFill: ScrubStage {
     }
 
     /// Replaces one line's strip with matched noise. Returns false when there was nothing to fill.
-    func fill(_ y: inout [Double], _ line: Track, sampleRate: Int, rng: inout SeededRNG) -> Bool {
+    func fill(_ y: inout [Double], _ line: Track, sampleRate: Int, rng: inout some RandomNumberGenerator) -> Bool {
         guard let st = strip(line, sampleRate: sampleRate, count: y.count) else { return false }
         let (t0, t1, sr, binHz, frameSeconds, half, side, a, lo) = (st.t0, st.t1, st.sr, st.binHz, st.frameSeconds, st.half, st.side, st.a, st.lo)
         let band = BandSTFT(y[st.a..<st.b], size: st.size, hop: st.size / 4, lo: st.lo, hi: st.hi)
@@ -218,7 +219,7 @@ public struct LineFill: ScrubStage {
     /// The power of bin k at a random other frame within `reach`, outside the strip and at most
     /// `cap`× the bin's median (nil after a dozen misses).
     static func sameBin(_ k: Int, _ m: Int, power: [Double], W: Int, F: Int, centre: [Double], half: Int,
-                        median: Double, reach: Int, cap: Double = 10, rng: inout SeededRNG) -> Double? {
+                        median: Double, reach: Int, cap: Double = 10, rng: inout some RandomNumberGenerator) -> Double? {
         guard reach > 0, median > 0 else { return nil }
         for _ in 0..<12 {
             let mm = m + Int((rng.uniform(0...1) * Double(2 * reach + 1)).rounded(.down)) - reach

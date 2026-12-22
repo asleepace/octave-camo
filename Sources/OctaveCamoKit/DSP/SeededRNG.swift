@@ -8,7 +8,8 @@ import Musl
 import WASILibc
 #endif
 
-/// Deterministic SplitMix64 generator so synth clips and wobble patterns are reproducible.
+/// Deterministic SplitMix64 generator for synthetic scenes and tests. Predictable from its output:
+/// noise that goes into a cloaked file comes from `NoiseKey` streams instead.
 struct SeededRNG: RandomNumberGenerator {
     private var state: UInt64
 
@@ -22,6 +23,9 @@ struct SeededRNG: RandomNumberGenerator {
         return z ^ (z >> 31)
     }
 
+}
+
+extension RandomNumberGenerator {
     mutating func uniform(_ range: ClosedRange<Double>) -> Double {
         Double.random(in: range, using: &self)
     }

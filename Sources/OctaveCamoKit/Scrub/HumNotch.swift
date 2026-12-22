@@ -33,7 +33,8 @@ public struct HumNotch: ScrubStage {
     public var q = 30.0
     /// Refill each notch with noise at the neighbouring bands' level (no dips left behind).
     public var refill = true
-    public var seed: UInt64 = .random(in: 1...UInt64.max)
+    /// Secret unless set (`NoiseKey`); set it only to reproduce a run.
+    public var seed = NoiseKey.random()
 
     public init() {}
 
@@ -70,7 +71,7 @@ public struct HumNotch: ScrubStage {
     func refilled(_ y: [Double], _ freqs: [Double], sampleRate: Int) -> [Double] {
         let n = y.count
         let length = max(1, Int((0.25 * Double(sampleRate)).rounded()))
-        var rng = SeededRNG(seed: seed ^ 0x5eed)
+        var rng = seed.stream(.hum)
         let white = rng.normals(n)
         var out = y
         let nyquistGuard = 0.45 * Double(sampleRate)

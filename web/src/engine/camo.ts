@@ -54,7 +54,8 @@ export type Flicker = {
 export type ScrubOptions = {
   /** Steps to run; omitted means the Swift default. */
   steps?: readonly Step[];
-  /** Noise seed (0 = random). Same seed, same output. */
+  /** Noise seed. 0 or omitted: secret keys the engine draws from `crypto.getRandomValues`, what any
+   *  file that will be posted needs. Anything else is for tests: same seed, same output. */
   seed?: number;
   /** lowband cutoff, Hz (omitted = the Swift default, 300). */
   cutoff?: number;

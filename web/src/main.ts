@@ -19,11 +19,9 @@ const toSpectrogram = (s: { db: Float32Array; frames: number; hop: number }): Sp
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-/** A 52-bit seed from the platform's cryptographic generator (the noise and jitter must not be guessable). */
-const randomSeed = () => {
-  const [hi, lo] = crypto.getRandomValues(new Uint32Array(2));
-  return (hi! & 0xfffff) * 2 ** 32 + lo! + 1;
-};
+/** 0: the engine draws its own 256-bit keys from the browser's cryptographic generator, one per
+ *  stage. The noise must not be guessable: whoever can predict it can find what was filled. */
+const SECRET_SEED = 0;
 
 const CUTOFF = 300;
 /** Shortest clip the picture's flicker scan can judge. */
@@ -368,7 +366,7 @@ function cloak() {
   try {
     send({
       type: "scrub", token: fileToken, sampleRate: loaded.clip.sampleRate, channels: loaded.clip.channels,
-      steps: ["mono", ...PRESETS[state.preset].steps], seed: randomSeed(), cutoff: CUTOFF, keepVoice: true,
+      steps: ["mono", ...PRESETS[state.preset].steps], seed: SECRET_SEED, cutoff: CUTOFF, keepVoice: true,
       flattenSeconds: FLATTEN[PRESETS[state.preset].flatten], tracks: tracksKey() !== "",
     });
   } catch (error) {

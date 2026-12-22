@@ -185,7 +185,8 @@ public struct TrackFill {
     public var lines = 1
     /// How the fill reads its level (LineFill.Level; experimental, OPEN_QUESTIONS.md).
     public var fillLevel = LineFill.Level.median
-    public var seed: UInt64 = .random(in: 1...UInt64.max)
+    /// Secret unless set (`NoiseKey`); set it only to reproduce a run.
+    public var seed = NoiseKey.random()
 
     public init() {}
 
@@ -284,14 +285,14 @@ public struct TrackFill {
         var stage = self
         stage.expected = usable
         var y = x
-        var rng = SeededRNG(seed: seed)
+        var rng = seed.stream(.tracks)
         var fill = LineFill()
         fill.marginHz = marginHz
         fill.relativeMargin = relativeMargin
         fill.level = fillLevel
         if !forcedRests.isEmpty {
             var done: [String] = [], along = 0
-            var picker = SeededRNG(seed: seed ^ 0x6465_636f_7973)
+            var picker = seed.stream(.trackDecoys)
             let decoyPasses = stage.decoyPasses(for: usable[0], rng: &picker)
             for r in forcedRests {
                 let tone = Tone(pass: 0, rest: r, offset: 0, z: 0, effect: 0)
@@ -310,7 +311,7 @@ public struct TrackFill {
         var raised = [Int](repeating: 0, count: usable.count), gainUsed = [Double](repeating: 0, count: usable.count)
         var previous: [Int: Tone] = [:]
         var lastRaise: [Int: (score: Double, gain: Double)] = [:]
-        var draws = SeededRNG(seed: seed ^ 0x7461_7267_6574)     // targets apart from the fill's noise
+        var draws = seed.stream(.trackTargets)     // targets apart from the fill's noise
         let rounds = maxTones + (target == .null ? maxRaises : 0)
         var prepared: [Prepared?]? = nil                        // the audio as it came, for the draws
         var round = 0
@@ -430,7 +431,7 @@ public struct TrackFill {
     /// truth has the truth at its centre). Nothing is redrawn or dropped: keeping only physical
     /// decoys would keep the ones on one side of the truth, which points back to it again. A decoy
     /// is filled wherever its curve is in the band (`fillDecoys`).
-    func decoyPasses(for pass: ExpectedPass, rng: inout SeededRNG) -> [ExpectedPass] {
+    func decoyPasses(for pass: ExpectedPass, rng: inout some RandomNumberGenerator) -> [ExpectedPass] {
         guard decoys > 0 else { return [] }
         let l = Self.decoyLogSpread, o = Self.decoyOffset
         let p = (0...decoys).map { _ in (rng.uniform(-l...l), rng.uniform(-l...l), rng.uniform(-o...o)) }
@@ -438,7 +439,7 @@ public struct TrackFill {
     }
 
     /// Fills `rest` along each decoy curve, where it's below 45 % of the sample rate; how many took.
-    func fillDecoys(_ passes: [ExpectedPass], rest: Double, _ y: inout [Double], sampleRate: Int, fill: LineFill, rng: inout SeededRNG) -> Int {
+    func fillDecoys(_ passes: [ExpectedPass], rest: Double, _ y: inout [Double], sampleRate: Int, fill: LineFill, rng: inout some RandomNumberGenerator) -> Int {
         var n = 0
         let top = 0.45 * Double(sampleRate)
         for d in passes {

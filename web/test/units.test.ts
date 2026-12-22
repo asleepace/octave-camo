@@ -142,7 +142,7 @@ describe("worker protocol", () => {
   });
   test("rejects malformed ones", () => {
     expect(() => Request.parse({ type: "scrub", ...clip, steps: ["rm -rf"], seed: 3, cutoff: 300, keepVoice: true })).toThrow();
-    expect(() => Request.parse({ type: "scrub", ...clip, steps: [], seed: 0, cutoff: 300, keepVoice: true })).toThrow();
+    expect(() => Request.parse({ type: "scrub", ...clip, steps: [], seed: -1, cutoff: 300, keepVoice: true })).toThrow();
     expect(() => Request.parse({ type: "analyze", sampleRate: 100, channels: [] })).toThrow();
     expect(() => Request.parse({ type: "flicker", token: 1, frames: 1, strips: 6, rows: 4, values: new Float32Array(), times: new Float32Array(), clean: true, purpose: "clip" })).toThrow();
     expect(() => Request.parse({ type: "analyze", sampleRate: 48_000, channels: [new Float32Array(10)] })).toThrow();   // no token

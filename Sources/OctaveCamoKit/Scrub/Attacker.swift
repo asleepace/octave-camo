@@ -350,7 +350,7 @@ extension TrackFill {
     /// the attacker's best line, one at a time, re-judging after each, until the rank is at or
     /// below the target (or `rankRounds` fills). A real pass then lands at a random rank; with
     /// nothing there only the top (1 − `actAbove`) is touched, and it's spread over 0…1.
-    func rankStop(_ x: [Double], sampleRate: Int, fill: inout LineFill, rng: inout SeededRNG) -> (output: [Double], summary: String) {
+    func rankStop(_ x: [Double], sampleRate: Int, fill: inout LineFill, rng: inout some RandomNumberGenerator) -> (output: [Double], summary: String) {
         var y = x
         var attacker = Attacker()
         attacker.wrong = rankWrong
@@ -361,7 +361,7 @@ extension TrackFill {
         mix(UInt64(x.count))
         for i in stride(from: 0, to: x.count, by: max(1, x.count / 4_096)) { mix(x[i].bitPattern) }
         for p in expected { mix(p.center.bitPattern) }
-        var draws = SeededRNG(seed: seed ^ 0x7261_6e6b ^ h)
+        var draws = seed.stream(.rankTargets, context: h)
         var filled: [Double] = [], notes: [String] = [], along = 0, decoyCount = 0
         func three(_ v: Double) -> String { "\((v * 1000).rounded() / 1000)" }
         for (pi, pass) in expected.enumerated() {
@@ -369,7 +369,7 @@ extension TrackFill {
             guard var v = attacker.judge(y, sampleRate: sampleRate, pass: pass) else { notes.append("untestable"); continue }
             let start = v.rank
             guard start >= actAbove else { notes.append("\(three(start)) (left alone)"); continue }
-            var picker = SeededRNG(seed: seed ^ 0x6465_636f_7973 ^ h &+ UInt64(pi))
+            var picker = seed.stream(.rankDecoys, context: h &+ UInt64(pi))
             let decoyPasses = decoyPasses(for: pass, rng: &picker)
             decoyCount += decoyPasses.count
             var mine: [Double] = [], attempts = 0, why = ""

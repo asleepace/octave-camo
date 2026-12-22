@@ -74,7 +74,8 @@ public struct LowBandRegeneration: ScrubStage {
     /// every sample rate).
     public var voiceHalfWidthHz = 9.0
     public var pitch = PitchTracker()
-    public var seed: UInt64 = .random(in: 1...UInt64.max)
+    /// Secret unless set (`NoiseKey`); set it only to reproduce a run.
+    public var seed = NoiseKey.random()
 
     public init() {}
 
@@ -156,7 +157,7 @@ public struct LowBandRegeneration: ScrubStage {
         let profile = Self.smoothProfile(rawProfile, binHz: binHz, erbs: profileSmoothingERB)
 
         // Band energy per frame (replaced bins only), smoothed, with slow random gain.
-        var rng = SeededRNG(seed: seed)
+        var rng = seed.stream(.lowband)
         let framesPerSecond = sr / Double(hop)
         var energy = [[Double]](repeating: [Double](repeating: 0, count: F), count: B)
         for m in 0..<F {

@@ -6,10 +6,7 @@ import XCTest
 func seededPipeline(_ steps: Set<ScrubStep> = ScrubPipeline.defaultSteps, seed: UInt64) -> ScrubPipeline {
     var p = ScrubPipeline()
     p.steps = steps
-    p.hum.seed = seed
-    p.lowband.seed = seed
-    p.wobble.seed = seed
-    p.lines.seed = seed
+    p.seed = NoiseKey(seed)
     return p
 }
 

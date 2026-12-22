@@ -29,7 +29,8 @@ public struct BandWobble: ScrubStage {
     /// Drift is a sum of `components` sines with periods drawn from this range, s.
     public var periodRange: ClosedRange<Double> = 1...4
     public var components = 3
-    public var seed: UInt64 = .random(in: 1...UInt64.max)
+    /// Secret unless set (`NoiseKey`); set it only to reproduce a run.
+    public var seed = NoiseKey.random()
 
     /// Band edges below `top`; `top` closes the last band.
     public static let baseEdges: [Double] = [30, 55, 80, 110, 150, 200, 270, 400]
@@ -72,7 +73,7 @@ public struct BandWobble: ScrubStage {
         let small = FFT(size: smallSize)
         let dt = Double(bigSize) / (Double(smallSize) * sr)
         let covered = min(Int((Double(n) / (Double(bigSize) / Double(smallSize))).rounded(.up)), smallSize)
-        var rng = SeededRNG(seed: seed)
+        var rng = seed.stream(.wobble)
         var zRe = [Double](repeating: 0, count: smallSize)
         var zIm = [Double](repeating: 0, count: smallSize)
 
@@ -109,7 +110,7 @@ public struct BandWobble: ScrubStage {
 
     /// Integrated random drift for one band. Past `covered` (the padding) the phase blends
     /// smoothly back to its starting value so the circular transform sees no discontinuity.
-    func driftPhase(count: Int, dt: Double, centerHz: Double, covered: Int, rng: inout SeededRNG) -> [Double] {
+    func driftPhase(count: Int, dt: Double, centerHz: Double, covered: Int, rng: inout some RandomNumberGenerator) -> [Double] {
         let sines = (0..<components).map { _ in (period: rng.uniform(periodRange), offset: rng.uniform(0...(2 * Double.pi))) }
         let scale = depth / Double(max(components, 1)) * centerHz
         let driftHz = (0..<count).map { j -> Double in

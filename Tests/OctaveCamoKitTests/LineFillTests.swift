@@ -31,7 +31,7 @@ final class LineFillTests: XCTestCase {
 
     private func fill(_ audio: Audio, seed: UInt64 = 1) -> (audio: Audio, summary: String) {
         var stage = LineFill()
-        stage.seed = seed
+        stage.seed = NoiseKey(seed)
         let r = stage.process(audio.mono, sampleRate: audio.sampleRate)
         return (Audio(sampleRate: audio.sampleRate, channels: [r.output]), r.summary)
     }
