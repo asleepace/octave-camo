@@ -13,6 +13,27 @@ What changed in the page, the CLI and the engine. What the lab measured (finding
 scoring rules) is logged in [docs/LAB-LOG.md](docs/LAB-LOG.md) and summarised in
 [docs/FINDINGS.md](docs/FINDINGS.md).
 
+### Security: the noise can't be predicted any more
+
+- **Every stage drew its noise from the same generator and seed.** The regenerated low band gave the
+  numbers away, and the track step (and `lines`) then filled the plane's curve with the same ones,
+  so an attacker could find the filled curve, and the place, without knowing the seed. Each run now has a
+  secret 256-bit key, a one-way generator (ChaCha20) and a separate stream per stage.
+  **Files cloaked with flight tracks, or with Experimental, before this should be cloaked again from
+  the original.** docs/EXPERIMENTS.md, "The fill's noise was predictable".
+- The page lets the engine draw its keys and no longer sends a seed. `--seed` is for tests, and the
+  CLI says so. The same seed gives different noise than before.
+
+### Flight tracks
+
+- **Aircraft without ADS-B count too.** The archive marks how each aircraft was heard in the address's top
+  bits, and every one not heard by plain ADS-B (MLAT, ADS-R, TIS-B) was dropped, so its tones were never
+  looked for. An unknown ground speed no longer reads as 6,553 kt.
+- **Track removal tries again when a filled tone comes back** (twice more) instead of leaving the
+  whole pass where it stood.
+- **`--track-wider 75`** (experimental, off): the stopping test also looks ±75 s around the closest
+  approach, and fills as far. docs/EXPERIMENTS.md, "Outside the filled minute".
+
 ### Options from the recent findings (experimental, off by default)
 
 - **`--track-windows 0.17,0.68`** (a setting of the existing option): the track step's stopping

@@ -144,17 +144,25 @@ P = 10⁻⁸ threshold after 8 independent frames.
 
 ### How fast can a real source drift?
 
-At closest approach a passing source's frequency changes fastest, at a fractional rate of about
-v² / (c · d) for speed v, distance d and speed of sound c = 343 m/s:
+For a straight pass at speed v, closest distance d and speed of sound c = 343 m/s, the pitch
+falls fastest at v² / (c · d) · (1 − M²)^(−3/2) of the rest frequency per second, with M = v / c
+(sound sent on approach arrives squeezed in time, which steepens the fall):
 
-| Source | Speed | Distance | Peak drift |
-|---|---:|---:|---:|
-| Jet at altitude | 120 m/s | 3 km | 1.4 %/s |
-| Jet on approach | 100 m/s | 1 km | 2.9 %/s |
-| Propeller plane | 60 m/s | 300 m | 3.5 %/s |
-| Helicopter | 50 m/s | 200 m | 3.6 %/s |
-| Train | 30 m/s | 50 m | 5.2 %/s |
-| Car | 20 m/s | 10 m | 11.7 %/s |
+| Source | Speed | Distance | Peak drift | Heard before the closest approach is |
+|---|---:|---:|---:|---:|
+| Fast jet, high | 230 m/s | 9 km | 4.2 %/s | 26 s |
+| Jet at altitude | 120 m/s | 3 km | 1.7 %/s | 8.7 s |
+| Jet on approach | 100 m/s | 1 km | 3.3 %/s | 2.9 s |
+| Propeller plane | 60 m/s | 300 m | 3.7 %/s | 0.9 s |
+| Helicopter | 50 m/s | 200 m | 3.8 %/s | 0.6 s |
+| Train | 30 m/s | 50 m | 5.3 %/s | 0.1 s |
+| Car | 20 m/s | 10 m | 11.7 %/s | 0.0 s |
+
+**When it's heard:** the steepest fall reaches the listener at the moment the source *is* closest,
+which is d / c before the sound *of* the closest approach arrives. (Emission at τ, along-track speed
+fraction s = vτ/r: the rate M(v/d)(1 − s²)^(3/2) / (1 + Ms)³ peaks at s = −M, heard at τ + r/c = 0.)
+So a window centred on the heard closest approach is off-centre by d / c: a few seconds nearby, and
+past the edge of ±25 s beyond about 8.6 km.
 
 A drift search over ±6 %/s covers aircraft and trains. Close cars sweep faster, but only for a
 moment, and give little: the useful part of a car pass is short and loud, so per-frame detection

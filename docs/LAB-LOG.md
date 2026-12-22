@@ -7,6 +7,20 @@ the engine. The short version is [FINDINGS.md](FINDINGS.md); the full tables are
 
 Older findings, from before the split, are still in the CHANGELOG entries they shipped with.
 
+## A review of the code and the science (findings, 2026-12-21)
+
+- **The fill's noise was predictable.** All stages shared one generator and seed; the low band gave it
+  away. On the live site's engine, two re-encoded synthetic clips gave the true place z 38 and 16, and at most 6.3 at
+  48 places 100 m or more away. Fixed (`NoiseKey`), with the attack as a test.
+- **The lab shares the cloak's ±25 s window**, so it couldn't see what's left outside it. At 5 km the
+  finer attacker finds 0 of 6 cloaked copies at ±25 s and 5 of 6 at ±60 s.
+- **Aircraft not heard by plain ADS-B were dropped** from the page's archive and from the lab's
+  (`corpus._heatmap`). Fixed. Session scores that used the archive should be re-read: an MLAT
+  aircraft was missing from the cloak's list and maybe from the attacker's.
+- **One sound speed, no wind:** fine for low passes, wider than the strip for high, fast ones (modelled).
+- **The steepest fall is heard d / c before the closest approach is**, exactly, for a straight pass.
+- docs/EXPERIMENTS.md, from "The fill's noise was predictable" on.
+
 ## The plane-free pink hole is the track step's (finding, #19)
 
 - **Rerun against a blind control:** 48 synthetic pink runs with no plane, seeds 7 and 8, the Full

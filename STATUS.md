@@ -1,6 +1,6 @@
 # Status
 
-_Updated 2026-12-05. Start here when checking in. Rules for working on the project are in
+_Updated 2026-12-21. Start here when checking in. Rules for working on the project are in
 [CLAUDE.md](CLAUDE.md), and the backlog is in the
 [issues](https://github.com/asleepace/octave-camo/issues)._
 
@@ -53,6 +53,13 @@ _Updated 2026-12-05. Start here when checking in. Rules for working on the proje
   Opus 96k, leaves leaks, holes and the mark on real backgrounds where they were.
 - **Data:** 23 recorder sessions (21 tuning, 2 holdout). The public corpus has 35 passes; its
   holdout half is **spent**. The tuning half is worn.
+
+- **Reviewed 2026-12-21** (docs/EXPERIMENTS.md, from "The fill's noise was predictable"):
+  - **A serious flaw, fixed on a branch:** the fill's noise could be predicted from the posted audio,
+    which gave the place away. Files already cloaked with flight tracks or Experimental need cloaking again.
+  - Aircraft without plain ADS-B were missing from the flight list. Fixed.
+  - The lab and the cloak share a ±25 s window, so leaks on long clips are understated. Open;
+    `--track-wider 75` is the experimental answer.
 
 ## In flight
 

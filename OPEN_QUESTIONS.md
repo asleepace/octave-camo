@@ -9,6 +9,13 @@ attacker every result is scored against").
 
 ## Scoring
 
+### How far from the closest approach should the attacker look?
+- **Known:** ±25 s, the same as the cloak. On 260 s synthetic clips ±60 s finds what the cloak left
+  (docs/EXPERIMENTS.md, "Outside the filled minute").
+- **Why it matters:** every leak count so far is for ±25 s. The session holdout's rule (#16) is too.
+- **Would settle it:** calibrate P0/1, PM0/1 and PL0/1 at ±60 s on plane-free noise, then re-score the
+  tuning sessions longer than two minutes. Decide before the holdout is scored whether its rule should name a wider judge.
+
 ### Is the corpus score fair on real audio with no plane in it? (answered: yes, in aggregate)
 - Answered in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) ("Real backgrounds"). Every tuning-half
   shape was placed as the truth at 91 moments in 16 of our sessions where no tracked aircraft came

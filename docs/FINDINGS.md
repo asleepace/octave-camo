@@ -18,6 +18,18 @@ Terms used below:
   frames. T reads P's deficits. "/1" means one line instead of four (P01 and T0 in older tables:
   P0 with one line, and P0's deficits).
 
+## 0. Two limits on everything below (review, 2026-12-21)
+
+- **No attacker here used the cloak's own noise.** Until December 2026 the fill's noise could be predicted from the
+  posted audio, and that gave the place away far more clearly than any leak counted below: z 38 and 16 at the
+  true place, at most 6.3 elsewhere, on two synthetic clips through the live site's engine. Fixed. The
+  counts below hold for attackers who didn't know.
+- **Every attacker here looks ±25 s around the closest approach**, the window the cloak fills. On long clips
+  with a distant pass, looking ±60 s finds what these miss: 7 of 8 synthetic 5 km passes against 0.
+
+Notebook: [The fill's noise was predictable](EXPERIMENTS.md#the-fills-noise-was-predictable-review-2026-12-21),
+[Outside the filled minute](EXPERIMENTS.md#outside-the-filled-minute-review-2026-12-21).
+
 ## 1. The leak is real, and a codec doesn't remove it
 
 Untouched, 14 of 17 corpus tuning passes give the true flight away to P (u ≥ 0.95), and 16 of 17 to

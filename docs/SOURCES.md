@@ -123,6 +123,12 @@ reading in place; RESEARCH.md discusses the recent work.
   Doppler effect. *IEEE Trans. Aerospace and Electronic Systems*, 50(2), 1330–1346.
   doi:10.1109/TAES.2013.120176 — RESEARCH.md §4. *abstract*
 
+- **[LoFerguson2000]** Lo, K. W. & Ferguson, B. G. (2000). Broadband passive acoustic technique for target
+  motion parameter estimation. *IEEE Trans. Aerospace and Electronic Systems*, 36(1), 163–175; and later work by others on
+  the single-microphone interference pattern (https://link.springer.com/article/10.1007/s11767-005-0215-6).
+  — Motion from a source's broadband noise and its ground reflection. EXPERIMENTS.md, "The roar's
+  ground reflection". *abstract*
+
 ## Audio privacy and generative filling
 
 - **[Zhu2026]** Zhu, J. et al. (2026). IO-RAE: information-obfuscation reversible adversarial
@@ -150,6 +156,14 @@ reading in place; RESEARCH.md discusses the recent work.
 
 ## Data and services used in experiments
 
+- **[readsb]** wiedehopf and contributors. readsb: ADS-B decoder. https://github.com/wiedehopf/readsb — The
+  writer of adsb.lol's heatmap archive: `struct heatEntry` and the record loop in `globe_index.c`,
+  `addrtype_t` in `readsb.h` (the top five bits of an address, dropped by our reader until December
+  2026). FlightArchive.swift. *read*
+- **[doppler-locate]** An open replication of [YT-UytYrhYLOKI], as described at
+  https://levelup.gitconnected.com/your-videos-audio-can-give-away-your-exact-location-d6e6a05a5969 —
+  Upper-air winds cut one curve's residual at the true place from 0.55 to 0.21 Hz; it also reports a
+  second replication whose control caught a false match. OPEN_QUESTIONS.md. *summary*
 - **[adsb.lol]** adsb.lol: live aircraft near a point (`api.adsb.lol/v2/point/…`), each aircraft's
   trace for the day, and the `globe_history` archive (positions every 10 s, half-hour files). The
   attacker's data in the blind start-time search and the recorder app's polling. *used*

@@ -2319,6 +2319,139 @@ unit of the se (n 48).
   against the blind preset). Pink noise shows it about twice as deep. One synthetic background,
   one pass shape family, two seeds.
 
+## The fill's noise was predictable (review, 2026-12-21)
+
+**The flaw.** Every stage drew its noise from one SplitMix64 generator started at the same seed. The
+page and `--seed` set the same seed on all of them. The low band is rebuilt from that generator's
+output and posted, so an attacker can read the numbers back from it (correlation 0.43 per
+draw, no knowledge of the seed). The track step's first fill, and the `lines` stage's, used **the same numbers
+again**. So the attacker could predict the fill's noise along any candidate curve and look for it.
+
+**The attack** has what THREAT_MODEL.md grants: the posted audio, the flight archive, this code, not
+the seed. At a candidate place, compute the page's own curve, lay the low band's numbers along the strip in draw
+order, and correlate with the audio there. All synthetic; no recording was used.
+
+| Clip | Seed | True curve or place | Wrong ones |
+| --- | --- | ---: | ---: |
+| CLI, exact curve, 3 clips | unknown | z 75, 82, 87 | 12–32 (within 10 % of the distance, 2 % of the speed or 0.25 s), 2–4 (3 s off) |
+| the same after AAC 160k + 64k | unknown | z 68, 75, 79 | |
+| the live site's wasm, archive curves, page seeding, AAC 160k + 96k, 2 clips | unknown | z 38.0, 15.6 | at most 6.3 over 48 places 100 m–3 km away |
+| CLI, exact curve, 3 clips, **after the fix** | unknown | z 4.3, 4.0, 3.8 | at most 4.5 |
+| the same 2 archive clips through the fixed wasm | secret | z 5.0, 6.2 | up to 7.2 |
+
+The same planes, uncloaked, stood at z 3.7–24.8 to the track step's own test. So the fill marked the place more
+clearly than the plane had. Two clips on the live engine is a small number, but the mechanism is exact, not
+statistical. The attacker must match the place and start time closely (100 m away already shows nothing), so a real
+search needs a fine grid. That's cost, not protection.
+
+**Who it touched:** files cloaked on the page with a flight archive (Full or Experimental), and by the
+same mechanism `lines` fills (Experimental, not demonstrated separately). Full and Light without an
+archive fill nothing along a curve. The CLI copied one seed to every stage even without `--seed`, so
+its output with `--expect`, `--archive` or `lines` was exposed too. `ScrubPipeline()` used as a library drew a seed
+per stage and wasn't.
+
+**Decoys were no defence:** they drew from the same stream, in a known order, the truth first.
+
+**The fix** (`NoiseKey`, `NoiseRNG`): ChaCha20 with a 256-bit key from the platform's generator, and a separate
+stream for every stage and purpose. The page no longer picks a seed (its 52 bits were also within reach of
+a brute-force search, given the low band to test guesses against). `NoiseStreamTests` runs
+the attack; it fails on the old wiring (0.37 against a bound of 0.10).
+
+**What it doesn't change:** the lab's scores. No attacker in the panel used the seed, so those
+numbers stand as what they are: scores against attackers that didn't know this.
+
+## Outside the filled minute (review, 2026-12-21)
+
+The track step tests and fills within ±25 s (±31 s with timing slack) of the heard closest approach.
+**Every attacker in the lab scores the same ±25 s** (`HALF_WINDOW_S`), so none could see what was
+left outside. The corpus clips are about a minute long, so they couldn't show it either.
+
+260 s synthetic clips, the engine model of "What real engines carry", main line 16 dB/Hz, Full +
+`--track-windows 0.17,0.68` with the exact curve; the lab's scorer, four lines, against
+72 scaled wrong places. Copies with u ≥ 0.95, of 6 (one seed each):
+
+| Closest | PL0 ±25 s | PL0 ±60 s | PL0 ±100 s | mean z, ±25 → ±60 s |
+| --- | ---: | ---: | ---: | ---: |
+| 1 km | 0 | 0 | 0 | −0.7 → −0.2 |
+| 2.5 km | 1 | 3 | 3 | 0.9 → 1.8 |
+| 5 km | 0 | **5** | 4 | −0.4 → 3.0 |
+
+Untouched, PL0 finds 6 of 6 at ±25 and ±60 s at each distance. So on long clips a distant pass is hidden from the lab's
+attacker and not from one who listens for longer.
+
+The window is also off-centre: the pitch falls fastest d / c before the closest approach is heard
+(ACOUSTICS.md §3), 15 s early at 5 km, and outside ±25 s beyond 8.6 km (the page predicts passes out to 15 km).
+
+**`--track-wider 75`** (experimental, off) also tests ±75 s and fills as far when that window sees the pass better.
+New clips, track step only, paired by clip and seed; copies with u ≥ 0.95 under PL0, and mean u:
+
+| Scene | Cloak | ±25 s | ±60 s | ±100 s | Fills | Change above 300 Hz |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2.5 km (n = 4) | none | 4 | 4 | 4 | | |
+| | now | 0 (0.35) | 2 (0.95) | 2 (0.93) | 3.0 | 0.09 dB |
+| | wider | 0 (0.44) | 0 (0.59) | 0 (0.48) | 4.5 | 0.29 dB |
+| 5 km (n = 8) | none | 8 | 8 | 8 | | |
+| | now | 0 (0.67) | **7** (0.99) | 7 (0.99) | 3.6 | 0.12 dB |
+| | wider | 1 (0.76) | **1** (0.60) | 6 (0.90) | 5.6 | 0.42 dB |
+| no plane, 5 km curve (n = 8) | none | 0 (0.59) | 0 (0.62) | 0 (0.66) | | |
+| | now | 0 (0.55) | 0 (0.61) | 0 (0.69) | 1.0 | 0.04 dB |
+| | wider | 0 (0.55) | 0 (0.63) | 1 (0.70) | 2.0 | 0.12 dB |
+
+- It does what it's for: ±60 s goes from 7 of 8 to 1 of 8. PM0 agrees (7 to 1).
+- It leaves no visible mark where nothing passed, at this size.
+- **It only moves the edge.** An attacker at ±100 s still finds 6 of 8 at 5 km. The window should follow the pass
+  (its time scale d / v, or how long it's above the background), not a number.
+- Synthetic, small, one seed per clip, exact curves. Not a reason to change the default yet.
+
+## Giving up on a pass (review, 2026-12-21)
+
+When a tone the track step had just filled came back as the best one, it stopped working on that pass,
+whatever its z. A fill is one draw of noise and sometimes lands on the curve by chance. Now it fills
+again, up to twice more. A 30 or 40 dB fan tone in white noise, 20 seeds each: runs left above the bar (z ≥ 1)
+**7 of 40 → 1 of 40**, median fills 2 both times. 24 mixed synthetic passes: 1 → 0, 4.0 → 4.1 fills.
+
+This changes the default cloak, and so both arms of the session holdout (#16) alike.
+
+## One sound speed, no wind (review, 2026-12-21; modelled, not measured)
+
+Curves are predicted with one speed of sound (15 °C at the listener) and still air. Tracing rays through a standard
+lapse rate and a sheared wind gives the curve's error after the best rest frequency and ±6 s
+of timing. The fill's half-width is 8 Hz + 1 % (18 Hz at 1 kHz).
+
+| Pass | Lapse rate only | With 12 m/s of wind, worse direction |
+| --- | ---: | ---: |
+| 800 m up, 75 m/s | 0.1 % | 0.3 % |
+| 3 km up, 130 m/s | 0.5 % (±60 s: 0.7 %) | 1.3 % (1.4 %) |
+| 6 km up, 190 m/s | 1.1 % (2.3 %) | 2.7 % (4.5 %) |
+
+Low passes are fine. For high, fast ones the tone can leave the strip near the ends. An
+attacker can already do better: an open replication of the original attack reports that upper-air winds cut one
+curve's residual from 0.55 to 0.21 Hz ([doppler-locate]). Candidates: the standard lapse rate (no new input needed), and a strip that widens
+with the pass's height and speed.
+
+## The roar's ground reflection (review, 2026-12-21; simulated)
+
+A microphone above hard ground hears a plane twice, directly and off the ground. The two interfere,
+which stamps a comb on the plane's *broadband* noise; its teeth move as the plane's elevation changes. With the flight's track, an
+attacker can predict that pattern for each place with no tone at all. Estimating an aircraft's speed and height from it
+with one microphone is published work ([LoFerguson2000] and later). The cloak rebuilds only what's below
+300 Hz.
+
+Broadband roar (no tones), 0.6 echo, microphone 1.2–2 m up, 400–1,800 m overhead, 6 clips of 120 s; the
+truth against 30 wrong places, microphone height searched:
+
+| Roar at closest | Original | After Full + tracks |
+| --- | --- | --- |
+| level with the background | first in 4 of 6, mean z 5.7 | first in 2 of 6, mean z 4.5 |
+| 8 dB below it | first in 3 of 6, mean z 6.0 | first in 2 of 6, mean z 5.2 |
+| 8 dB below it, **no echo** (control) | first in 1 of 6, mean z 0.5 | |
+
+The strength is uneven: at 8 dB below, two clips gave z 20 and 11 and the other four −0.3 to 2.4. A perfect,
+steady echo is generous: turbulence, soft ground, walls and a hand-held phone all blur it. It may be part of why
+two corpus passes leak through "broadband engine noise whose shape moves"; unchecked.
+
+**Next:** look for it in the corpus and the recorder sessions before building a defence.
+
 ## Next experiments
 
 0. **The place as the metric** (envelope term, holdouts, stopping, the public corpus and the

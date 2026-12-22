@@ -119,6 +119,8 @@ Lowering a tone's level is not enough while its curve survives.
 | Ship engines and foghorns | Same, slow and long | AIS | `lowband` | Covered, benched (synthetic) |
 | Buses, drones | Same | GTFS-RT, Remote ID | Same family | Expected covered, not benched |
 | Mains hum (ENF) in audio | Recording time to the second, grid region | ENF archives | `hum`: both 50 and 60 Hz families notched below 400 Hz (to the clip's edges), notches refilled; `lowband` below 300 Hz; `subtract` for lines it can follow above | Covered |
+| The cloak's own noise | If one stage's audible noise foretells another's, the fill along a plane's curve can be recognised, and with it the place | This code and the posted audio (never the seed) | A secret 256-bit key per run, a one-way generator, a separate stream per stage | Covered since December 2026, tested (`NoiseStreamTests`); **files cloaked with flight tracks or Experimental before that are exposed** |
+| Ground reflection of a jet's roar (Lloyd's mirror) | A moving comb across the whole spectrum: height and speed, without any tone | ADS-B tracks; a microphone above hard ground | None above 300 Hz | **Open:** simulated only (docs/EXPERIMENTS.md, "The roar's ground reflection") |
 | A defense's own fingerprint (notch pattern, imprinted lines) | Grid region | – | Both families notched and refilled at a static level; low-band noise shape smoothed over 1 ERB | Covered, tested (below) |
 | Multi-mic phase | Direction of arrival | – | `mono` | Covered |
 | Extra audio tracks (iPhone spatial audio, APAC, 4 channels) | Direction of arrival | – | Only the main track is read; the rest are dropped | Covered |
@@ -323,6 +325,14 @@ In order of how much we think they matter:
     P's 12 (issue #29). So the cloak's earlier leak counts are understated. Testing at 0.68 s as
     well (`--track-windows 0.17,0.68`) cuts the leak to attackers at other resolutions to 6–8 of 34,
     on the tuning half.
+
+14. **The scoring window is the cloak's window.** Every attacker here looks ±25 s around the closest
+    approach, and the track step fills ±31 s. On long clips a distant pass is heard for longer, and an
+    attacker looking ±60 s found 5 of 6 synthetic 5 km passes that ±25 s missed
+    (docs/EXPERIMENTS.md, "Outside the filled minute"). Leak counts on clips longer than about a
+    minute are optimistic.
+15. **One speed of sound and still air.** Predicted curves can miss by more than the filled strip for
+    high, fast aircraft (docs/EXPERIMENTS.md, "One sound speed, no wind").
 
 ## Related work
 
