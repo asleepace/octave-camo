@@ -82,6 +82,8 @@ The most useful sessions, for the decisions that are open:
 
 - **Clear passes.** Planes you can hear rise and fall over 20 s or more, near and far. A
   recording whose original gives the place away is what the cloak gets tested on.
+- **Long ones:** keep recording for at least a minute before and after the plane is closest. The
+  cloak fills about ±31 s, and #16's ±60 s judge can only test what's outside that if it was recorded.
 - **Plane-free stretches,** to test the cloak's own mark where nothing passed (`lab blank`).
 - **Variety:**
   - times of day and traffic;

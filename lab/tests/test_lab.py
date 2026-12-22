@@ -370,9 +370,31 @@ class AttackerPanel(unittest.TestCase):
         self.assertEqual(set(locate.ATTACKERS), set(zenodo.ATTACKERS))
         self.assertEqual(locate.attacker_spec("PM0/1"), (locate.ATTACKERS["PM0"][0], 1, False))
         self.assertEqual(locate.attacker_spec("T"), locate.ATTACKERS["T"])
-        for bad in ("nope", "P/0", "P/x"):
+        for bad in ("nope", "P/0", "P/x", "P@", "P@x", "P@10", "P@500"):
             with self.assertRaises(KeyError):
                 locate.attacker_spec(bad)
+
+    def test_an_attacker_can_listen_for_longer(self):
+        from unittest import mock
+        # "@60" after a name is ±60 s around the closest approach: a tone that's only up outside
+        # ±25 s (what the cloak leaves of a distant pass) is seen by it and by nothing narrower.
+        self.assertEqual(locate.attacker_window("PL0/1"), locate.HALF_WINDOW_S)
+        self.assertEqual(locate.attacker_window("PL0/1@60"), 60.0)
+        self.assertEqual(locate.attacker_spec("PL0/1@60"), locate.attacker_spec("PL0/1"))
+        sr, secs, tc = 8_000, 160, 80.0
+        t = np.arange(secs * sr) / sr
+        heard = np.arange(-60.0, secs + 60.0, 0.5)
+        fac = 1.0 - 0.15 * np.tanh((heard - tc) / 25)
+        noise = np.random.default_rng(3).normal(0, 1, len(t))
+        tone = 0.25 * np.sin(2 * np.pi * 700 * np.cumsum(np.interp(t, heard, fac)) / sr)
+        def score(x, half):
+            with mock.patch.object(locate, "whitened", lambda name, x, sr, p: detect.whiten(x, sr, p)):
+                s = locate.Scene(x, sr, "test:window", locate.attacker_spec("P0/1@60")[0])
+            return s.scores(heard, fac, tc, 1, False, half)[0]
+        left = noise + np.where(np.abs(t - tc) > 31, tone, 0.0)
+        gain = {h: score(left, h) - score(noise, h) for h in (locate.HALF_WINDOW_S, 60.0)}
+        self.assertLess(abs(gain[locate.HALF_WINDOW_S]), 0.2)
+        self.assertGreater(gain[60.0], 1.0)
 
 
 class Invariants(unittest.TestCase):

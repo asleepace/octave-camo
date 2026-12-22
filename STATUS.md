@@ -60,6 +60,9 @@ _Updated 2026-12-21. Start here when checking in. Rules for working on the proje
   - Aircraft without plain ADS-B were missing from the flight list. Fixed.
   - The lab and the cloak share a ±25 s window, so leaks on long clips are understated. Open;
     `--track-wider 75` is the experimental answer.
+  - **#16's rule now has a ±60 s judge** (PL0/1@60, Colin, 2026-12-21), in a clause of its own. It has to
+    qualify on the tuning sessions first, in the workspace that has them. On synthetic sessions it finds
+    the place in 12 of 12 default copies, and 1 of 12 with `--track-wider 75`.
 
 ## In flight
 
@@ -69,8 +72,6 @@ holdout automatically as they're ingested ([lab/DATA.md](lab/DATA.md)).
 
 ## Decisions waiting on Colin
 
-- [#16](https://github.com/asleepace/octave-camo/issues/16) **Should the session holdout also be judged at ±60 s?**
-  Its rule only looks ±25 s, the window the cloak fills. Decide before it's scored. Recommended: add one judge.
 - [#25](https://github.com/asleepace/octave-camo/issues/25) **Where the session zips live.** They're
   the only lab data that can't be rebuilt, and they exist only in one workspace that can be wiped.
   Recommended: your bucket, with its host allowed in the environment's network settings.
@@ -81,12 +82,15 @@ holdout automatically as they're ingested ([lab/DATA.md](lab/DATA.md)).
 
 1. [#16](https://github.com/asleepace/octave-camo/issues/16) **The new holdout** (needs data): the
    rule is written and committed (docs/EXPERIMENTS.md, "The new holdout"). Score it once at 20
-   held-out sessions with a scorable aircraft.
-2. **Clear passes.** The track step's value on sessions rests on one session so far. The new
+   held-out sessions with a scorable aircraft. First, in the workspace with the sessions, qualify
+   the ±60 s judge: `python3 -m lab session-calibrate --attackers PL0/1@60`, then the originals under it.
+2. **A fill window that follows the pass** (no data needed to start). On long clips a distant pass is
+   left outside the filled minute; `--track-wider 75` mostly closes that at ±60 s, not at ±100 s.
+3. **Clear passes.** The track step's value on sessions rests on one session so far. The new
    recordings' tuning half answers it (lab/DATA.md, "What to record": clear passes).
-3. **Both cloaks push the truth below chance on sessions,** consistently across sessions but not
+4. **Both cloaks push the truth below chance on sessions,** consistently across sessions but not
    visibly in one copy. Could an attacker pooling many videos from one place use it? Untested.
-4. Loudness normalisation
+5. Loudness normalisation
    ([#17](https://github.com/asleepace/octave-camo/issues/17); the corpus half can run here, the
    `lab blank` half needs the sessions), native encoders
    ([#18](https://github.com/asleepace/octave-camo/issues/18)).

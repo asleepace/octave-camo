@@ -57,6 +57,8 @@ python3 -m unittest discover -s lab/tests -t .                   # invariants (s
   `lab trackfill` copies (tags are file names without the session and `.wav`; `name=tag,tag` joins
   seeds). Both default to the judges P0/1, PM0/1 and PL0/1 and the tuning sessions, resume per
   session, and score the held-out sessions only with `--holdout`: the #16 holdout runs from these.
+  An attacker's name can end in a window: `--attackers PL0/1@60` listens ±60 s around each closest
+  approach instead of ±25 (#16's fourth judge, scored in a run of its own).
 - **The curve benchmark** (`lab/passes.py`, `lab/bench.py`): synthetic passes with what makes real
   ones messy, in real and synthetic backgrounds; every detector scored by strength and false
   alarms per hour. Per-clip results are cached in `$LAB_DATA/results/bench*.jsonl`, so a rerun only

@@ -13,8 +13,11 @@ attacker every result is scored against").
 - **Known:** ±25 s, the same as the cloak. On 260 s synthetic clips ±60 s finds what the cloak left
   (docs/EXPERIMENTS.md, "Outside the filled minute").
 - **Why it matters:** every leak count so far is for ±25 s. The session holdout's rule (#16) is too.
-- **Would settle it:** calibrate P0/1, PM0/1 and PL0/1 at ±60 s on plane-free noise, then re-score the
-  tuning sessions longer than two minutes. Decide before the holdout is scored whether its rule should name a wider judge.
+- **Decided (Colin, 2026-12-21):** the holdout gets a wider judge, PL0/1@60, with a clause of its own
+  (docs/EXPERIMENTS.md, "Amendment: a judge that listens for longer"). On synthetic sessions it's calibrated, and finds the
+  place in 12 of 12 default copies.
+- **Would settle it:** qualify it on the tuning sessions (needs the session data):
+  `python3 -m lab session-calibrate --attackers PL0/1@60`, then `session-check` with the same attacker.
 
 ### Is the corpus score fair on real audio with no plane in it? (answered: yes, in aggregate)
 - Answered in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) ("Real backgrounds"). Every tuning-half

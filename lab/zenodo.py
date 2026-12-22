@@ -121,7 +121,7 @@ ATTACKER_LINES = locate.ATTACKER_LINES          # the scoring attacker adds up f
 
 
 def u(scene: locate.Scene, p: dict, others: list[dict], offset: float, lines: int = ATTACKER_LINES,
-      deficit: bool = False) -> tuple[float, int]:
+      deficit: bool = False, half_s: float = locate.HALF_WINDOW_S) -> tuple[float, int]:
     """(where the traced shape ranks among wrong places' curves, how many). The wrong places'
     curves are the other passes' traced shapes with their closest approach put at this one's,
     ±6 s: the shapes a different geometry gives, scored on the same frames with every rest
@@ -132,7 +132,7 @@ def u(scene: locate.Scene, p: dict, others: list[dict], offset: float, lines: in
     curve leaves the band); wrong curves that can't be are left out."""
     t, fac, tc = shape(p)
     tcl = tc + offset
-    j = np.flatnonzero(np.abs(scene.t - tcl) <= locate.HALF_WINDOW_S)
+    j = np.flatnonzero(np.abs(scene.t - tcl) <= half_s)
     s0 = scene._best(j, flat_interp(scene.t[j], t + offset, fac), lines, deficit)
     if not np.isfinite(s0):
         return float("nan"), 0
@@ -160,7 +160,7 @@ def panel(x: np.ndarray, sr: int, p: dict, others: list[dict], offset: float, na
         prm, lines, deficit = locate.attacker_spec(a)
         if prm not in scenes:
             scenes[prm] = locate.Scene(x, sr, f"{name}:{len(scenes)}", prm)
-        out[a] = u(scenes[prm], p, others, offset, lines, deficit)[0]
+        out[a] = u(scenes[prm], p, others, offset, lines, deficit, locate.attacker_window(a))[0]
     return out
 
 

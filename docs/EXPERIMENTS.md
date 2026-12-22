@@ -2153,7 +2153,8 @@ included.
 **Copies:** for each session, the default and w68 (`lab trackfill <sid> full`), and the blind
 control (the same preset without `--expect`, as `lab blank` uses; `lab trackfill --blind`, #32). Seeds 7 and 8.
 
-**Judges:** P0/1, PM0/1 and PL0/1. Before any copy is scored, each must pass calibration again on
+**Judges:** P0/1, PM0/1 and PL0/1 (and PL0/1@60 for clause 4 only: see the amendment below).
+Before any copy is scored, each must pass calibration again on
 the held-out sessions' own aircraft: plane-free white and pink noise, p ≤ 0.05 in no more than the
 binomial 97.5 % limit of the clips, and mean p 0.40–0.60. A judge that fails is dropped and the
 reason recorded. If all three fail, there's no decision.
@@ -2186,6 +2187,53 @@ Otherwise the default stays.
   6–13 sessions under PL0/1 and PM0/1 (31 under P0/1).
 - Clause 1 trips by chance about 1 % of the time at 20 sessions (simulated). That's if the two cloaks differ
   as they do on tuning (1 discordant session in 18).
+
+### Amendment: a judge that listens for longer (2026-12-21, before any held-out session was scored)
+
+The three judges look ±25 s around the closest approach, inside the ±31 s that both cloaks fill.
+**PL0/1@60**, the same attacker over ±60 s, joins them. Colin's call, 2026-12-21 (#16). Clauses 1–3
+and their judges stay exactly as written.
+
+**Why it gets a clause of its own.** Both cloaks fill the same ±31 s, so both probably leave a long,
+distant pass to this judge. On synthetic sessions (below) it found 12 of 12 copies of *each*.
+
+- Under clause 2 it would reject w68 for a fault the default has too.
+- Pooled into clause 1, it would hide differences the other judges see: a copy it finds counts as leaked
+  whatever they say.
+
+**It qualifies first, on the tuning sessions,** or it's reported only and clause 4 is dropped:
+
+- it passes session calibration by the same criteria (p ≤ 0.05 within the binomial limit, mean p
+  0.40–0.60); and
+- it finds at least 3 of the tuning originals, as PM0/1 and PL0/1 do.
+
+Like the others, it's then calibrated again on the held-out sessions' noise before any copy is scored.
+
+**4. No worse outside the filled window:** under PL0/1@60 alone, w68's leaked copies are at most the
+default's plus 2, and its mean excess bits are not *both* above 0 *and* above the default's by more
+than 2 se (paired by session). w68 is adopted if this holds as well as clauses 1–3.
+
+**Reported, not deciding:** originals, default, w68 and blind copies this judge finds. That says
+whether *either* cloak hides the place from someone who listens for longer; clause 4 doesn't. Also how
+many sessions have at least 20 s of audio between 31 and 60 s from a closest approach. On the rest it
+hears little more than PL0/1 does.
+
+**Not in this holdout:** `--track-wider`. It's a separate change with its own rule to write.
+
+**The judge on synthetic sessions** (made-up flights, the lab's own place search, 1,089 places):
+
+| Scene | PL0/1 | PL0/1@60 |
+| --- | ---: | ---: |
+| No plane: p ≤ 0.05, of 48 clips (limit 6) | 2, mean p 0.46 | 5, mean p 0.51 |
+| Plane, untouched: found, of 12 | 12 | 12 |
+| Plane, default cloak | 0 | **12** |
+| Plane, w68 | 0 | **12** |
+| Plane, w68 + `--track-wider 75` | 0 | 1 |
+
+- Clips of 200–280 s with one tone 14 dB over a hertz of the noise at the closest approach, 3.3–5.1 km away;
+  mono, hum and low band plus the track step with exact curves; one seed. Noise clips are 90–280 s with 1–3 aircraft.
+- So it's calibrated and has power here. Our real sessions' aircraft are mostly far and faint, which is why it
+  still has to qualify on them.
 
 ## Does the preset alone already hide the place on our sessions? (plan, written before it ran)
 
@@ -2403,6 +2451,8 @@ New clips, track step only, paired by clip and seed; copies with u ≥ 0.95 unde
 - **It only moves the edge.** An attacker at ±100 s still finds 6 of 8 at 5 km. The window should follow the pass
   (its time scale d / v, or how long it's above the background), not a number.
 - Synthetic, small, one seed per clip, exact curves. Not a reason to change the default yet.
+- **The place search agrees** (12 synthetic sessions, planes 3.3–5.1 km away): at ±60 s it finds the place in 12 of 12 default
+  copies and 1 of 12 with `--track-wider 75`. Table under "Amendment: a judge that listens for longer".
 
 ## Giving up on a pass (review, 2026-12-21)
 

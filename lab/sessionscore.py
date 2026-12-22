@@ -13,6 +13,9 @@ sessions are compared. The first name is the reference the others are paired aga
 Sessions are the tuning ones unless `--holdout` is given, which scores the held-out ones
 (`corpus.is_holdout`) instead. A held-out session named with `--sessions` is refused without it.
 
+The #16 holdout's fourth judge is scored apart from these three, for its own clause:
+`--attackers PL0/1@60` (docs/EXPERIMENTS.md, "Amendment: a judge that listens for longer").
+
 Only aggregates are kept and printed: p, p_low and excess bits per audio and attacker, never a
 position. Rows carry the session id's last six characters.
 """

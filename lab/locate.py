@@ -54,10 +54,25 @@ ATTACKERS = {
 }
 
 
+def attacker_window(name: str) -> float:
+    """How far either side of the closest approach an attacker listens, s: HALF_WINDOW_S, or what
+    follows an "@" ("PL0/1@60": ±60 s). The cloak fills about ±31 s, so an attacker at ±25 s can't
+    see what it leaves outside (docs/EXPERIMENTS.md, "Outside the filled minute"). Which aircraft
+    count stays decided by HALF_WINDOW_S, so a wider attacker scores the same sessions."""
+    _, at, w = name.partition("@")
+    if not at:
+        return HALF_WINDOW_S
+    if not w.isdigit() or not HALF_WINDOW_S <= int(w) <= 120:
+        raise KeyError(f"attacker {name!r}: @seconds, {HALF_WINDOW_S:.0f} to 120")
+    return float(w)
+
+
 def attacker_spec(name: str) -> tuple[detect.Params, int, bool]:
     """An ATTACKERS entry by name; "NAME/k" takes k lines instead (e.g. "PM0/1": one line). On our
-    sessions a plane can carry one dominant tone, where three more lines only add noise."""
-    base, _, k = name.partition("/")
+    sessions a plane can carry one dominant tone, where three more lines only add noise. An
+    "@seconds" after it is the window (`attacker_window`)."""
+    attacker_window(name)                             # a bad one is refused here too
+    base, _, k = name.partition("@")[0].partition("/")
     if base not in ATTACKERS or (k and not k.isdigit()) or k == "0":
         raise KeyError(f"attacker {name!r}: a name in {list(ATTACKERS)}, optionally /lines")
     prm, lines, deficit = ATTACKERS[base]
@@ -99,13 +114,13 @@ class Scene:
         self.C = np.ascontiguousarray(np.concatenate([np.zeros((1, len(rows))), np.cumsum(G.T, axis=0)], axis=0))
 
     def scores(self, heard: np.ndarray, factor: np.ndarray, t_close: float, lines: int = 1,
-               deficit: bool = False) -> tuple[float, float, float]:
+               deficit: bool = False, half: float = HALF_WINDOW_S) -> tuple[float, float, float]:
         """(score, null mean, null spread): the curve's score near its closest approach, and the
         same curve moved to wrong times over the same frames. A far point predicts an almost flat
         curve, which matches a steady sound as well at any time, so only timing that fits stands
         out from its null."""
         t = self.t
-        j = np.flatnonzero((t >= t_close - HALF_WINDOW_S) & (t <= t_close + HALF_WINDOW_S))
+        j = np.flatnonzero((t >= t_close - half) & (t <= t_close + half))
         if len(j) < MIN_FRAMES:
             return np.nan, np.nan, np.nan
         s0 = self._best(j, np.interp(t[j], heard, factor, left=np.nan, right=np.nan), lines, deficit)
@@ -263,9 +278,10 @@ def audible(geo: dict, extent_m: float, max_km: float = 12.0) -> list[str]:
 
 
 def search(scene: Scene, geo: dict, hexes: list[str], points: np.ndarray, lines: int = 1,
-           deficit: bool = False) -> np.ndarray:
+           deficit: bool = False, half: float = HALF_WINDOW_S) -> np.ndarray:
     """(score, null mean, null spread), points × aircraft × 3 (NaN: outside the audio's time or
-    out of earshot). `lines`, `deficit`: as Scene._best (the attacker panel, ATTACKERS)."""
+    out of earshot). `lines`, `deficit`: as Scene._best (the attacker panel, ATTACKERS). `half`: how
+    far either side of the closest approach is scored, s (`attacker_window`)."""
     dur = geo["duration_s"]
     S = np.full((len(points), len(hexes), 3), np.nan)
     for i, p in enumerate(points):
@@ -273,7 +289,7 @@ def search(scene: Scene, geo: dict, hexes: list[str], points: np.ndarray, lines:
         for k, h in enumerate(hexes):
             heard, fac, tc, rmin = cv[h]
             if -HALF_WINDOW_S < tc < dur + HALF_WINDOW_S and rmin <= MAX_RANGE_KM * 1000:
-                S[i, k] = scene.scores(heard, fac, tc, lines, deficit)
+                S[i, k] = scene.scores(heard, fac, tc, lines, deficit, half)
     return S
 
 
@@ -406,20 +422,21 @@ def locate(sid: str, audios: list[tuple[str, np.ndarray]], sr: int, extent_m: fl
     (each aircraft's better z of the two at each point). `attacker`: a name in ATTACKERS (its
     whitening, lines and deficit); None is the original one-line search at the default whitening."""
     prm, lines, deficit = attacker_spec(attacker) if attacker else (P, 1, False)
+    half = attacker_window(attacker or "")
     geo = corpus.geometry(sid)
     hexes = audible(geo, extent_m)
     coarse = grid(extent_m, coarse_m)
     results = []
     for name, x in audios:
         scene = Scene(x, sr, f"{sid}:{name}", prm)
-        S = search(scene, geo, hexes, coarse, lines, deficit)
+        S = search(scene, geo, hexes, coarse, lines, deficit, half)
         Zc, floor = zscores(S)
         total = combine(Zc)
         truth_i = int(np.argmin(np.hypot(*coarse.T)))
         best_i = int(np.nanargmax(total))
         # Fine grids around the best coarse point and around the truth.
         fine = np.unique(np.concatenate([grid(fine_extent_m, fine_m, coarse[best_i]), grid(fine_extent_m, fine_m)]), axis=0)
-        Zf = combine(zscores(search(scene, geo, hexes, fine, lines, deficit), floor)[0])
+        Zf = combine(zscores(search(scene, geo, hexes, fine, lines, deficit, half), floor)[0])
         fb = int(np.nanargmax(Zf))
         ft = int(np.argmin(np.hypot(*fine.T)))
         # Ties share the middle rank: points no aircraft reaches all score 0, and the truth among

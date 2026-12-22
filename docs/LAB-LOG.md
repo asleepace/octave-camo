@@ -7,6 +7,14 @@ the engine. The short version is [FINDINGS.md](FINDINGS.md); the full tables are
 
 Older findings, from before the split, are still in the CHANGELOG entries they shipped with.
 
+## A judge that listens for longer (rule and finding, 2026-12-21)
+
+- **#16's rule names a fourth judge, PL0/1@60** (±60 s), in its own clause: w68 must be no worse than the
+  default there. Clauses 1–3 are unchanged. Nothing held out has been scored.
+- **Synthetic place searches:** it's calibrated (5 of 48 noise clips at p ≤ 0.05, limit 6) and finds the place in 12 of
+  12 copies of both cloaks, where PL0/1 finds none. With `--track-wider 75`, 1 of 12.
+- Any lab attacker takes an `@seconds` window now. docs/EXPERIMENTS.md, "Amendment: a judge that listens for longer".
+
 ## A review of the code and the science (findings, 2026-12-21)
 
 - **The fill's noise was predictable.** All stages shared one generator and seed; the low band gave it
