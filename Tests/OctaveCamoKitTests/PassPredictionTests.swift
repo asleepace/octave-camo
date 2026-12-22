@@ -38,8 +38,7 @@ final class PassPredictionTests: XCTestCase {
         w.aircraft(0xABC123, lat: la, lon: lo, feet: 4_500, knots: 250.5)
         w.aircraft(0x00A0FF, lat: la, lon: lo, feet: nil, knots: 12)                  // on the ground
         w.aircraft(0xABC124, lat: Self.lat + 1, lon: Self.lon, feet: 4_500, knots: 250) // 111 km away
-        w.aircraft(1 << 24 | 0x123, lat: la, lon: lo, feet: 4_500, knots: 250)          // flagged address
-        w.words += [0x4141_4141, 0x4242_4242, 0x4343_4343, 0x4444_4444]                // a callsign record
+        w.words += [0xABC123, 1 << 30 | 1_200, 0x4343_4343, 0x4444_4444]               // a callsign record
         w.block(Self.start + 10)
         w.aircraft(0xABC123, lat: la, lon: lo, feet: 4_600, knots: 0)
         w.block(Self.start + 10_000)                                                    // outside the window
@@ -63,6 +62,24 @@ final class PassPredictionTests: XCTestCase {
         XCTAssertEqual(FlightArchive.file(for: 951_868_799).path, "globe_history/2000/02/29/heatmap/47.bin.ttf")
         XCTAssertEqual(FlightArchive.file(for: 1_799).path, "globe_history/1970/01/01/heatmap/00.bin.ttf")
         XCTAssertEqual(FlightArchive.file(for: 1_798_718_400).halfHour, 24)
+    }
+
+    /// The top five bits of an address say how the aircraft was heard (readsb's heatmap writer). An
+    /// aircraft heard by MLAT, ADS-R or TIS-B is as audible as one with ADS-B, and an attacker's logs have
+    /// it: dropping it leaves its curve in the sound. Heard two ways, it's still one aircraft.
+    func testKeepsAircraftHoweverTheyWereHeard() {
+        var w = Writer()
+        let (la, lo) = Self.place(east: 1_000, north: 2_000)
+        for (k, type) in [0, 2, 3, 5, 5, 19].enumerated() {                 // 19: the sign bit set
+            w.block(Self.start + Double(k) * 10)
+            w.aircraft(0xABC123 | Int32(truncatingIfNeeded: type << 27), lat: la, lon: lo, feet: 4_500, knots: 250)
+            w.aircraft(1 << 24 | 0x123 | 11 << 27, lat: la, lon: lo, feet: 4_500, knots: 6_553.5)   // −1: speed unknown
+        }
+        let p = FlightArchive.positions(w.bytes, near: Self.lat, Self.lon, radiusKm: 40, from: Self.start - 1, to: Self.start + 100)
+        XCTAssertEqual(p.keys.sorted(), ["abc123", "~000123"])
+        XCTAssertEqual(p["abc123"]?.count, 6)
+        XCTAssertEqual(p["~000123"]?.count, 6)
+        XCTAssertTrue(p["~000123"]?.allSatisfy { $0.groundSpeedKnots == nil } ?? false, "an unknown speed isn't 6,553 kt")
     }
 
     // MARK: Prediction

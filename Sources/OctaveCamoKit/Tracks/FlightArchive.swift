@@ -35,16 +35,25 @@ public struct AircraftPosition: Equatable {
 /// The file (once un-gzipped) is little-endian Int32 records of four: a table of where its blocks
 /// start (a count, then offsets; skipped, since it comes before the first marker), then a marker record
 /// (`0x0E7F7C9D`, then the time in ms as high and low words) starts each 10 s block; the records
-/// after it are an aircraft's ICAO address, latitude·1e6, longitude·1e6, and its altitude in 25 ft
-/// units (−123 on the ground) in the low 16 bits with ground speed·10 kt in the high 16. Other
-/// records (callsigns, addresses with flag bits) don't decode to a plausible position and are
-/// skipped. Each position carries its block's time, not its own: it can be a few seconds old.
+/// after it are an aircraft's address, latitude·1e6, longitude·1e6, and its altitude in 25 ft
+/// units (−123 on the ground, −124 unknown) in the low 16 bits with ground speed·10 kt in the high
+/// 16 (−1 unknown). The address is 24 bits (ICAO, or with bit 24 set another kind), and the top
+/// five bits say how the position was heard (readsb's `addrtype_t`: 0 ADS-B, 2 ADS-R, 3 TIS-B,
+/// 5 MLAT …). Every kind counts: an aircraft known only by MLAT (many older and military ones) is as
+/// loud, and as well known to an attacker, as one with ADS-B. Records with bit 30 of the latitude set
+/// are callsigns; their latitude is out of range, so they're skipped. Each position carries its
+/// block's time, not its own: it can be a few seconds old. (Layout: readsb's `struct heatEntry` and
+/// `handleHeatmap`, github.com/wiedehopf/readsb.)
 public enum FlightArchive {
     static let marker: Int32 = 0x0E7F_7C9D
     static let groundAltitude: Int16 = -123
+    static let unknownSpeed: UInt16 = 0xFFFF
+    /// The address without how it was heard: 24 bits and the not-ICAO flag.
+    static let addressMask: Int32 = 0x01FF_FFFF
 
     /// Positions of airborne aircraft within `radiusKm` of a point (horizontally) and between `from`
-    /// and `to` (Unix s), by ICAO address (6 hex digits), in time order.
+    /// and `to` (Unix s), by address (6 hex digits, after a "~" when it isn't an ICAO one, as readsb
+    /// writes it), in time order.
     public static func positions(_ bytes: [UInt8], near latitude: Double, _ longitude: Double, radiusKm: Double,
                                  from: Double, to: Double) -> [String: [AircraftPosition]] {
         var out: [String: [AircraftPosition]] = [:]
@@ -64,7 +73,7 @@ public enum FlightArchive {
                     time = ms / 1_000
                     continue
                 }
-                guard let t = time, t >= from, t <= to, id >= 0, id < 1 << 24 else { continue }
+                guard let t = time, t >= from, t <= to else { continue }
                 let lat = Double(a) / 1e6, lon = Double(b) / 1e6
                 let alt = Int16(truncatingIfNeeded: packed)
                 // (0, 0) is the start-of-file table's rows when files are concatenated, not a position.
@@ -73,8 +82,8 @@ public enum FlightArchive {
                 guard feet >= -2_000, feet <= 60_000 else { continue }
                 let dx = (lon - longitude) * .pi / 180 * earthRadius * cosLat, dy = (lat - latitude) * .pi / 180 * earthRadius
                 guard dx * dx + dy * dy <= r * r else { continue }
-                let gs = Double(UInt16(truncatingIfNeeded: packed >> 16)) / 10
-                out[hex(id), default: []].append(AircraftPosition(time: t, latitude: lat, longitude: lon, altitudeFeet: feet,
+                let speed = UInt16(truncatingIfNeeded: packed >> 16), gs = speed == unknownSpeed ? 0 : Double(speed) / 10
+                out[hex(id & addressMask), default: []].append(AircraftPosition(time: t, latitude: lat, longitude: lon, altitudeFeet: feet,
                                                                   groundSpeedKnots: gs > 0 ? gs : nil))
             }
         }
@@ -88,7 +97,7 @@ public enum FlightArchive {
         let digits = Array("0123456789abcdef")
         var s = "", v = Int(id)
         for _ in 0..<6 { s = String(digits[v & 15]) + s; v >>= 4 }
-        return s
+        return v & 1 == 0 ? s : "~" + s
     }
 
     /// The archive file holding a moment: its half hour of the UTC day, and its path on adsb.lol.

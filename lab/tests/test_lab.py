@@ -1446,5 +1446,24 @@ class PinkHole(unittest.TestCase):
             self.assertTrue(95 <= tc <= 105 and 0.15 <= d <= 0.35)
 
 
+class ArchiveTest(unittest.TestCase):
+    """adsb.lol's half-hour archive, as readsb writes it (docs/SOURCES.md, [readsb])."""
+
+    def test_keeps_aircraft_however_they_were_heard(self):
+        """The address's top five bits say how (0 ADS-B, 2 ADS-R, 5 MLAT, 11 TIS-B …): all are aircraft."""
+        import unittest.mock as mock
+        from lab import corpus
+        ms = 1_793_867_905_000
+        rows = [[0x0E7F7C9D, ms >> 32, ms & 0xFFFFFFFF, 0]]
+        for kind, addr in ((0, 0xABC123), (2, 0xABC124), (5, 0xABC125), (19, 0xABC126), (11, 1 << 24 | 0x123)):
+            rows.append([addr | kind << 27, 40_000_000, -100_000_000 & 0xFFFFFFFF, 180 | 2_500 << 16])
+        rows.append([0xABC123, 1 << 30 | 1_200, 0x43434343, 0x44444444])           # a callsign
+        raw = np.array(rows, dtype=np.uint64).astype("<u4").tobytes()
+        with mock.patch.object(corpus, "_get", return_value=raw):
+            got = corpus._heatmap("2026-11-05", 17)
+        self.assertEqual([g[1] for g in got], ["abc123", "abc124", "abc125", "abc126", "~000123"])
+        self.assertTrue(all(abs(g[0] - ms / 1000) < 1e-6 and g[4] == 4_500 for g in got))
+
+
 if __name__ == "__main__":
     unittest.main()

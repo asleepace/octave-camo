@@ -282,12 +282,13 @@ def _heatmap(day: str, half_hour: int) -> list[tuple]:
     for i, m0 in enumerate(marks):
         ts = ((int(a[m0, 1]) << 32) + (int(a[m0, 2]) & 0xFFFFFFFF)) / 1000.0
         rows = a[m0 + 1: marks[i + 1] if i + 1 < len(marks) else len(a)]
-        rows = rows[(rows[:, 0] >= 0) & (rows[:, 0] < (1 << 24))]
         for h, la, lo, packed in rows:
+            # The top five bits say how it was heard (ADS-B, ADS-R, MLAT …; readsb's addrtype_t): all count.
+            h = int(h) & 0x01FFFFFF
             alt = int(np.int16(packed & 0xFFFF))
             if not _plausible(la / 1e6, lo / 1e6, None if alt == -123 else alt * 25):
                 continue                                  # not a position row (e.g. a callsign)
-            out.append((ts, f"{int(h):06x}", la / 1e6, lo / 1e6, None if alt == -123 else alt * 25))
+            out.append((ts, ("~" if h >> 24 else "") + f"{h & 0xFFFFFF:06x}", la / 1e6, lo / 1e6, None if alt == -123 else alt * 25))
     return out
 
 
