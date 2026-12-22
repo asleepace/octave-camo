@@ -158,6 +158,11 @@ public struct TrackFill {
     public var placeOffsets: [Double] = [-6, -3, 0, 3, 6]
     /// The search looks this far either side of the closest approach, s (where the pass is loud).
     public var halfWindow = 25.0
+    /// Further half-windows the stopping test also looks through, s; the pass counts at whichever sees
+    /// it best, and the fill covers that one. A distant pass is heard for longer than ±25 s: with only
+    /// that, its tone stays up either side of the fill, and an attacker looking over ±60 s finds it
+    /// (docs/EXPERIMENTS.md, "Outside the filled minute"). Experimental: off by default.
+    public var widerHalfWindows: [Double] = []
     /// Rest frequencies searched, in 0.2 % steps.
     public var restRange: ClosedRange<Double> = 100...3_500
     /// The band whitened and searched: the attacker's.
@@ -264,6 +269,8 @@ public struct TrackFill {
     }
 
     let ratio = 1.002
+    /// Times in a row the same tone is filled again before the pass is left as it is.
+    static let maxRepeats = 2
 
     /// A pass's verdict: its best tone (rest frequency, timing offset) and how far it stands out.
     struct Tone {
@@ -271,6 +278,8 @@ public struct TrackFill {
         /// The best mean excess itself (what the place search sums and ranks, before any z), the
         /// wrong-time scores' spread (z's unit, in mean excess) and the scores themselves.
         var score: Double = 0; var sd: Double = 1; var nulls: [Double] = []
+        /// The half-window it was found through, s (nil: `halfWindow`); the fill covers it.
+        var half: Double? = nil
 
         /// The score of one wrong time, picked by `u` in 0..<1: a draw from the attacker's null.
         func nullDraw(_ u: Double) -> Double? {
@@ -309,7 +318,7 @@ public struct TrackFill {
         var first = [Double?](repeating: nil, count: usable.count), last = first, goal = first
         var firstScore = first, lastScore = first
         var raised = [Int](repeating: 0, count: usable.count), gainUsed = [Double](repeating: 0, count: usable.count)
-        var previous: [Int: Tone] = [:]
+        var previous: [Int: Tone] = [:], repeats = [Int](repeating: 0, count: usable.count)
         var lastRaise: [Int: (score: Double, gain: Double)] = [:]
         var draws = seed.stream(.trackTargets)     // targets apart from the fill's noise
         let rounds = maxTones + (target == .null ? maxRaises : 0)
@@ -353,8 +362,15 @@ public struct TrackFill {
                     // helping (taking more of a background's best matches away tightens the wrong
                     // times' spread, and the true curve's score rises again).
                     if target == .null, !strong, let p = previous[pi], tone.score >= p.score { open.remove(pi); continue }
-                    // The same tone again after filling it: the fill didn't take; stop rather than loop.
-                    if let p = previous[pi], abs(p.rest / tone.rest - 1) < 0.01, abs(p.offset - tone.offset) <= 1 { open.remove(pi); continue }
+                    // The same tone again after filling it: that draw of noise landed on the curve by
+                    // chance, or the fill didn't take. Draw again, but not forever. (Stopping at the first
+                    // repeat gave up on the whole pass: of 24 synthetic passes, 2 ended at z 3 and 3.7.)
+                    if let p = previous[pi], abs(p.rest / tone.rest - 1) < 0.01, abs(p.offset - tone.offset) <= 1 {
+                        repeats[pi] += 1
+                        if repeats[pi] > Self.maxRepeats { open.remove(pi); continue }
+                    } else {
+                        repeats[pi] = 0
+                    }
                     if let line = stage.track(tone, sampleRate: sampleRate, count: y.count), fill.fill(&y, line, sampleRate: sampleRate, rng: &rng) {
                         filled.append(tone)
                         count[pi] += 1
@@ -464,7 +480,7 @@ public struct TrackFill {
         // risk, since any bias in its level traces the exact curve. That's the searched window,
         // widened by the timing slack: an attacker whose track puts the closest approach a few
         // seconds elsewhere (archive positions are stale) centres its window there.
-        let half = fillHalfWindow
+        let half = (tone.half ?? halfWindow) + maxOffset
         var t = max(0, (pass.times.first ?? 0) + tone.offset, c - half)
         while t <= min(end, (pass.times.last ?? 0) + tone.offset, c + half) {
             if let f = pass.factor(at: t - tone.offset) {
@@ -554,10 +570,16 @@ public struct TrackFill {
     func test(_ x: [Double], sampleRate: Int, passes: Set<Int>) -> [Int: Tone?] {
         var best: [Int: Tone?] = [:]
         for w in windows.isEmpty ? [0.17] : windows {
-            for (pi, tone) in test(prepare(x, sampleRate: sampleRate, window: w), passes: passes) {
-                guard let tone else { if best[pi] == nil { best[pi] = .some(nil) }; continue }
-                if let old = best[pi] ?? nil, old.z >= tone.z { continue }
-                best[pi] = tone
+            let p = prepare(x, sampleRate: sampleRate, window: w)
+            for half in [halfWindow] + widerHalfWindows {
+                var one = self
+                one.halfWindow = half
+                for (pi, tone) in one.test(p, passes: passes) {
+                    guard var tone else { if best[pi] == nil { best[pi] = .some(nil) }; continue }
+                    if let old = best[pi] ?? nil, old.z >= tone.z { continue }
+                    tone.half = half
+                    best[pi] = tone
+                }
             }
         }
         return best
